@@ -54,11 +54,11 @@ export default function RewardsReserve() {
     <div className="card" style={{ padding: "clamp(18px, 3vw, 28px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, alignItems: "center" }}>
       <div>
         <div className="eyebrow">REWARDS RESERVE · LIVE ON-CHAIN</div>
-        <div className="display" style={{ fontSize: "clamp(30px, 5vw, 54px)", marginTop: 8, color: "var(--cobalt)" }}>
+        <div className="display" style={{ fontSize: "clamp(30px, 5vw, 54px)", marginTop: 8, color: "var(--violet-hi)" }}>
           {balance !== null ? `${fmt(balance)} $ZEREBRO` : "VERIFY ON-CHAIN"}
         </div>
-        <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5, color: "var(--ink-2)", maxWidth: 520 }}>
-          Set aside for $ZEREBLAST holders and daily players, claimed on-chain at game launch. The number above is read from the wallet every time this page loads. It is a plan, not a guarantee.
+        <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5, color: "var(--bone-2)", maxWidth: 520 }}>
+          Set aside for holders and daily players, claimed on-chain at game launch. The number above is read from the wallet every time this page loads. It is a plan, not a guarantee.
         </p>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>

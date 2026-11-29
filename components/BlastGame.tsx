@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SIGIL_COLOR, SIGIL_H, SIGIL_ROWS, SIGIL_W } from "./sigil-data";
 import { pad, recordRun, readProgress, type RunResult } from "@/lib/progress";
 import { RunSummary } from "./Progression";
-import { Bolt } from "./Brand";
+import { Bolt, Wordmark } from "./Brand";
 
 /**
  * ZEREBLAST — the cartridge.
@@ -21,13 +21,13 @@ import { Bolt } from "./Brand";
  * Keys are matched on e.code against the game's own alphabet.
  */
 
-const ORANGE = "#ff4e1a";
-const BLUE = "#5b7bff";
-const YELLOW = "#ffc627";
-const CREAM = "#f3ede0";
-const MUTED = "#8b86a0";
-const BG = "#141222";
-const FLOOR = "#1f1c33";
+const ORANGE = "#9d7bff"; // glitch blocks (violet in brand v3; const names are legacy roles)
+const BLUE = "#ff4d6d"; // big blocks
+const YELLOW = "#ffc247"; // coins, power
+const CREAM = "#eceff6"; // bone
+const MUTED = "#6f7890";
+const BG = "#04050a";
+const FLOOR = "#10131c";
 
 type Enemy = { x: number; y: number; s: number; vy: number; hp: number; max: number; color: string; seed: number; sway: number };
 type Shot = { x: number; y: number; vx: number; vy: number };
@@ -431,7 +431,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         ctx.fillRect(Math.round(st.x), Math.round(y), 1, 1);
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "#3a3556";
+      ctx.fillStyle = "#323950";
       ctx.fillRect(0, H - 10, W, 1);
       ctx.fillStyle = FLOOR;
       ctx.fillRect(0, H - 9, W, 9);
@@ -553,7 +553,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         ctx.globalAlpha = 1;
       }
       if (g.paused) {
-        ctx.fillStyle = "rgba(20,18,34,0.72)";
+        ctx.fillStyle = "rgba(4,5,10,0.72)";
         ctx.fillRect(0, 0, W, H);
         ctx.textAlign = "center";
         ctx.fillStyle = YELLOW;
@@ -659,18 +659,18 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
   const hud: React.CSSProperties = { fontFamily: "var(--font-press-start)" };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-3" style={{ background: "rgba(21,19,26,0.82)" }} role="dialog" aria-label="ZEREBLAST cartridge" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-3" style={{ background: "rgba(6,7,11,0.88)" }} role="dialog" aria-label="ZEREBLAST cartridge" aria-modal="true">
       <div className="relative flex flex-col items-center gap-3" style={{ width: dims.cssW }}>
         {/* console top bar */}
         <div className="w-full flex items-center justify-between" style={hud}>
-          <span className="flex items-center gap-2 text-[8px] tracking-[0.22em]" style={{ color: "var(--cream)" }}>
-            <Bolt size={10} color="var(--yellow)" /> ZEREBLAST
+          <span className="flex items-center gap-2 text-[8px] tracking-[0.22em]" style={{ color: "var(--bone)" }}>
+            <Bolt size={10} color="var(--signal)" /> ZEREBLAST
           </span>
           <div className="flex items-center gap-2">
-            <button onClick={toggleMute} className="btn btn-sm" style={{ background: muted ? "var(--cream-3)" : "var(--yellow)", padding: "7px 10px", fontSize: 7 }} aria-label={muted ? "Unmute" : "Mute"}>
+            <button onClick={toggleMute} className="btn btn-sm" style={{ background: muted ? "var(--panel-2)" : "var(--amber)", color: muted ? "var(--bone)" : "var(--void)", borderColor: muted ? "var(--line-2)" : "var(--amber)", padding: "7px 10px", fontSize: 7 }} aria-label={muted ? "Unmute" : "Mute"}>
               {muted ? "SND OFF" : "SND ON"}
             </button>
-            <button onClick={close} className="btn btn-sm" style={{ background: "var(--orange)", padding: "7px 10px", fontSize: 7 }} aria-label="Eject and close">
+            <button onClick={close} className="btn btn-sm" style={{ background: "var(--red)", color: "var(--void)", borderColor: "var(--red)", padding: "7px 10px", fontSize: 7 }} aria-label="Eject and close">
               EJECT
             </button>
           </div>
@@ -689,11 +689,11 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
           />
 
           {phase !== "play" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-4" style={{ background: "rgba(20,18,34,.86)", ...hud }}>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-4" style={{ background: "rgba(4,5,10,.86)", ...hud }}>
               {phase === "title" ? (
                 <>
-                  <span className="wordmark" style={{ fontSize: "clamp(26px, 6vw, 44px)" }}>ZEREBLAST</span>
-                  <div className="text-[6px] sm:text-[7px] leading-[1.9] tracking-[0.15em]" style={{ color: "var(--cream)" }}>
+                  <Wordmark height={28} />
+                  <div className="text-[6px] sm:text-[7px] leading-[1.9] tracking-[0.15em]" style={{ color: "var(--bone-2)" }}>
                     GLITCH BLOCKS ARE BREACHING THE FIELD.
                     <br />
                     BLAST THEM. GRAB THE Z COINS. 3 LIVES.
@@ -734,7 +734,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         </div>
 
         {/* console bottom strip: honest local records */}
-        <div className="w-full flex items-center justify-between text-[6px] sm:text-[7px] tracking-[0.18em]" style={{ ...hud, color: "var(--cream)" }}>
+        <div className="w-full flex items-center justify-between text-[6px] sm:text-[7px] tracking-[0.18em]" style={{ ...hud, color: "var(--bone-2)" }}>
           <span>
             HI <span style={{ color: YELLOW }}>{pad(best)}</span>
           </span>

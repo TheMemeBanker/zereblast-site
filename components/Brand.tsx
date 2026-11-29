@@ -1,73 +1,73 @@
 /**
- * ZEREBLAST brand marks.
+ * ZEREBLAST brand marks, v3 "the signal".
  *
- * THE BOLT — a Z drawn as a lightning strike, set in a cartridge. 10x12 bitmap,
- * rendered as crisp SVG rects so it stays sharp at every size (favicon to hero).
- * THE WORDMARK — Bungee, orange face, ink + cobalt hard offsets, a 4° lean.
+ * THE BOLT — the Z drawn as a lightning strike. 5x7 cells, the same glyph that opens the wordmark.
+ * THE MARK — the bolt on a void tile with a hairline frame and one lit corner (favicon to hero).
+ * THE WORDMARK — ZEREBLAST hand-set on a 5x7 pixel grid, rendered as crisp SVG rects: the Z in
+ * signal green, the rest in bone, a one-cell violet drop behind it. Scales without blur.
  */
 
-export const BOLT_ROWS: readonly string[] = [
-  "##########",
-  "##########",
-  ".......##.",
-  "......##..",
-  ".....##...",
-  "...####...",
-  "..#####...",
-  "....##....",
-  "...##.....",
-  "..##......",
-  "##########",
-  "##########",
-];
-export const BOLT_W = 10;
-export const BOLT_H = 12;
+const GLYPHS: Record<string, string[]> = {
+  Z: ["#####", "....#", "...#.", ".###.", ".#...", "#....", "#####"],
+  E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+  R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+  B: ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+  L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+  A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+  T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+  $: ["..#..", ".####", "#.#..", ".###.", "..#.#", "####.", "..#.."],
+};
+const GW = 5;
+const GH = 7;
+const GAP = 1;
 
-export function Bolt({ color = "var(--orange)", size = 20, className }: { color?: string; size?: number; className?: string }) {
-  const s = size / BOLT_H;
+export const BOLT_ROWS: readonly string[] = GLYPHS.Z;
+export const BOLT_W = GW;
+export const BOLT_H = GH;
+
+function cells(rows: readonly string[], ox: number, oy: number, fill: string, key: string) {
+  const out: React.ReactNode[] = [];
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") out.push(<rect key={`${key}${x}-${y}`} x={ox + x} y={oy + y} width={1} height={1} fill={fill} />); }));
+  return out;
+}
+
+export function Bolt({ color = "var(--signal)", size = 20, className }: { color?: string; size?: number; className?: string }) {
+  const s = size / GH;
   return (
-    <svg width={BOLT_W * s} height={size} viewBox={`0 0 ${BOLT_W} ${BOLT_H}`} shapeRendering="crispEdges" className={className} aria-hidden="true">
-      {BOLT_ROWS.map((row, y) => [...row].map((c, x) => (c === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={color} /> : null)))}
+    <svg width={GW * s} height={size} viewBox={`0 0 ${GW} ${GH}`} shapeRendering="crispEdges" className={className} aria-hidden="true">
+      {cells(GLYPHS.Z, 0, 0, color, "z")}
     </svg>
   );
 }
 
-/** The cartridge mark: ink shell, cream label, the bolt. 16x18 units. */
+/** The tile mark: 12x12 units. Void face, hairline frame, the bolt, one lit corner. */
 export function Mark({ size = 36, className, title = "ZEREBLAST" }: { size?: number; className?: string; title?: string }) {
   return (
-    <svg width={size * (16 / 18)} height={size} viewBox="0 0 16 18" shapeRendering="crispEdges" className={className} role="img" aria-label={title}>
-      {/* shell */}
-      <rect x="1" y="0" width="14" height="18" fill="var(--ink)" />
-      <rect x="0" y="1" width="16" height="16" fill="var(--ink)" />
-      {/* grip ridges */}
-      <rect x="3" y="1" width="10" height="1" fill="var(--ink-2)" />
-      {/* label */}
-      <rect x="2" y="3" width="12" height="11" fill="var(--cream)" />
-      <rect x="2" y="3" width="12" height="1" fill="var(--cobalt)" />
-      {/* the bolt, 6x7 inside the label */}
-      <g transform="translate(5 5)">
-        <rect x="0" y="0" width="6" height="1" fill="var(--orange)" />
-        <rect x="4" y="1" width="2" height="1" fill="var(--orange)" />
-        <rect x="3" y="2" width="2" height="1" fill="var(--orange)" />
-        <rect x="1" y="3" width="4" height="1" fill="var(--orange)" />
-        <rect x="2" y="4" width="2" height="1" fill="var(--orange)" />
-        <rect x="1" y="5" width="2" height="1" fill="var(--orange)" />
-        <rect x="0" y="6" width="6" height="1" fill="var(--orange)" />
-      </g>
-      {/* contacts */}
-      <rect x="3" y="15" width="10" height="2" fill="var(--yellow)" />
-      <rect x="4" y="15" width="1" height="2" fill="var(--ink)" />
-      <rect x="6" y="15" width="1" height="2" fill="var(--ink)" />
-      <rect x="8" y="15" width="1" height="2" fill="var(--ink)" />
-      <rect x="10" y="15" width="1" height="2" fill="var(--ink)" />
+    <svg width={size} height={size} viewBox="0 0 12 12" shapeRendering="crispEdges" className={className} role="img" aria-label={title}>
+      <rect x="0" y="0" width="12" height="12" fill="var(--void)" />
+      <rect x="0.5" y="0.5" width="11" height="11" fill="none" stroke="var(--line-2)" strokeWidth="1" />
+      <rect x="0" y="0" width="3" height="1" fill="var(--signal)" />
+      <rect x="0" y="0" width="1" height="3" fill="var(--signal)" />
+      <rect x="9" y="11" width="3" height="1" fill="var(--signal)" />
+      <rect x="11" y="9" width="1" height="3" fill="var(--signal)" />
+      <g transform="translate(3.5 2.5)">{cells(GLYPHS.Z, 0, 0, "var(--signal)", "m")}</g>
     </svg>
   );
 }
 
-export function Wordmark({ className = "", as: Tag = "span" }: { className?: string; as?: "span" | "h1" | "div" }) {
+/** Bitmap wordmark. `height` in px; width follows the grid. `text` may include "$". */
+export function Wordmark({ className = "", as: Tag = "span", height = 22, text = "ZEREBLAST", tone = "var(--bone)", drop = "var(--violet)" }: { className?: string; as?: "span" | "h1" | "div"; height?: number; text?: string; tone?: string; drop?: string }) {
+  const letters = [...text].filter((c) => GLYPHS[c]);
+  const w = letters.length * (GW + GAP) - GAP + 1;
+  const h = GH + 1;
+  const s = height / h;
   return (
-    <Tag className={`wordmark ${className}`} translate="no">
-      ZEREBLAST
+    <Tag className={`wordmark ${className}`} translate="no" aria-label={text}>
+      <svg width={w * s} height={height} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
+        {letters.map((c, i) => cells(GLYPHS[c], i * (GW + GAP) + 1, 1, drop, `d${i}`))}
+        {letters.map((c, i) => cells(GLYPHS[c], i * (GW + GAP), 0, c === "Z" ? "var(--signal)" : tone, `t${i}`))}
+      </svg>
     </Tag>
   );
 }

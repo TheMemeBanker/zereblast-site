@@ -2,7 +2,7 @@ import EntityMark from "./EntityMark";
 
 function Key({ k }: { k: string }) {
   return (
-    <kbd className="hud" style={{ display: "inline-block", padding: "6px 8px", border: "2px solid var(--ink)", boxShadow: "2px 2px 0 var(--ink)", background: "var(--cream)", fontSize: 8, letterSpacing: ".1em", marginRight: 6 }}>
+    <kbd className="key">
       {k}
     </kbd>
   );
@@ -19,14 +19,14 @@ function Block({ color, size = 28, big }: { color: string; size?: number; big?: 
       <rect x="9" y="6" width="2" height="2" fill={color} />
       <rect x="3" y="9" width="2" height="2" fill={color} />
       <rect x="8" y="9" width="3" height="2" fill={color} />
-      {big && <rect x="1" y="-1" width="11" height="1" fill="#fff" />}
+      {big && <rect x="1" y="-1" width="11" height="1" fill="var(--bone)" />}
     </svg>
   );
 }
 
 const ROSTER: { name: string; what: string; pts: string; icon: React.ReactNode }[] = [
-  { name: "GLITCH BLOCK", what: "Falls through the field, sways. One shot.", pts: "100 pts, scaling by wave", icon: <Block color="var(--orange)" /> },
-  { name: "BIG BLOCK", what: "Three shots. Slower, heavier. Appears from wave 2.", pts: "350 pts, scaling by wave", icon: <Block color="var(--cobalt-2)" big /> },
+  { name: "GLITCH BLOCK", what: "Falls through the field, sways. One shot.", pts: "100 pts, scaling by wave", icon: <Block color="var(--violet)" /> },
+  { name: "BIG BLOCK", what: "Three shots. Slower, heavier. Appears from wave 2.", pts: "350 pts, scaling by wave", icon: <Block color="var(--red)" big /> },
   // eslint-disable-next-line @next/next/no-img-element
   { name: "Z COIN", what: "Drops from kills. Catch it.", pts: "+500 pts", icon: <img src="/coin-trimmed.png" alt="" width={30} height={30} style={{ imageRendering: "pixelated" }} /> },
   // eslint-disable-next-line @next/next/no-img-element
@@ -39,7 +39,7 @@ export default function HowToPlay() {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 22 }}>
       <div className="card" style={{ padding: 22 }}>
         <div className="eyebrow">RULES</div>
-        <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 15, lineHeight: 1.6, color: "var(--ink-2)" }}>
+        <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 15, lineHeight: 1.6, color: "var(--bone-2)" }}>
           <li>You auto-fire. Steer, dodge, collect.</li>
           <li>Three lives. A block that reaches the floor costs one. So does a hit.</li>
           <li>A new wave every 15 seconds. Faster, denser, bigger.</li>
@@ -57,12 +57,12 @@ export default function HowToPlay() {
         <div className="eyebrow">ROSTER</div>
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column" }}>
           {ROSTER.map((r) => (
-            <div key={r.name} style={{ display: "grid", gridTemplateColumns: "44px 1fr", gap: 14, alignItems: "center", padding: "12px 0", borderTop: "2px solid var(--cream-3)" }}>
+            <div key={r.name} style={{ display: "grid", gridTemplateColumns: "44px 1fr", gap: 14, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--line)" }}>
               <div style={{ display: "flex", justifyContent: "center" }}>{r.icon}</div>
               <div>
                 <div className="hud" style={{ fontSize: 8, letterSpacing: ".16em" }}>{r.name}</div>
-                <div style={{ fontSize: 14, lineHeight: 1.45, color: "var(--ink-2)", marginTop: 4 }}>{r.what}</div>
-                {r.pts && <div className="hud" style={{ fontSize: 7, letterSpacing: ".14em", color: "var(--orange-2)", marginTop: 4 }}>{r.pts}</div>}
+                <div style={{ fontSize: 14, lineHeight: 1.45, color: "var(--bone-2)", marginTop: 4 }}>{r.what}</div>
+                {r.pts && <div className="hud" style={{ fontSize: 7, letterSpacing: ".14em", color: "var(--amber)", marginTop: 4 }}>{r.pts}</div>}
               </div>
             </div>
           ))}
