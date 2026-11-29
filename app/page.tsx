@@ -7,7 +7,7 @@ import { Badges, Missions, PlayerCard, PlayerChip } from "@/components/Progressi
 import HowToPlay from "@/components/HowToPlay";
 import RewardsReserve from "@/components/RewardsReserve";
 import BlastGame from "@/components/BlastGame";
-import TokenPanel from "@/components/TokenPanel";
+import TokenPanel, { CaChip } from "@/components/TokenPanel";
 import { CA, PUMP_URL } from "@/components/ca";
 import { useProgress } from "@/components/useProgress";
 import { pad } from "@/lib/progress";
@@ -79,6 +79,7 @@ export default function Home() {
             {NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
           </nav>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {CA && <a href="#token" className="tag tag-signal" style={{ textDecoration: "none", padding: "10px 10px", fontSize: 8 }} aria-label="$ZEREBLAST token">$ZEREBLAST</a>}
             <PlayerChip />
             <button type="button" className="btn btn-primary btn-sm hide-sm" onClick={start}>PRESS START</button>
           </div>
@@ -110,6 +111,12 @@ export default function Home() {
           <div className="hud" style={{ fontSize: 7, letterSpacing: ".18em", color: "var(--muted)", marginTop: 20 }}>
             KEYBOARD OR TOUCH · NO ACCOUNT · NO DOWNLOAD
           </div>
+          {CA && (
+            <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+              <CaChip />
+              <a href={PUMP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary">BUY $ZEREBLAST</a>
+            </div>
+          )}
           <Statline />
         </div>
         <div style={{ display: "flex", justifyContent: "center" }}>
