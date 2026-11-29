@@ -7,6 +7,8 @@ import { Badges, Missions, PlayerCard, PlayerChip } from "@/components/Progressi
 import HowToPlay from "@/components/HowToPlay";
 import RewardsReserve from "@/components/RewardsReserve";
 import BlastGame from "@/components/BlastGame";
+import TokenPanel from "@/components/TokenPanel";
+import { CA, PUMP_URL } from "@/components/ca";
 import { useProgress } from "@/components/useProgress";
 import { pad } from "@/lib/progress";
 
@@ -115,8 +117,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* No token module while components/ca.ts is empty. To wire one: set CA there, import TokenPanel and
-          { CA, PUMP_URL } here, mount <TokenPanel /> as module 00 after the hero, and link $ZEREBLAST in the footer. */}
+      {/* ------------------------------------------------------------ token (module 00; one source: components/ca.ts) */}
+      {CA && (
+        <section className="section alt">
+          <div style={WRAP}>
+            <ModuleTitle n="00" title="$ZEREBLAST" note="THE COIN BEHIND THE UNIT" status="LIVE" />
+            <TokenPanel />
+          </div>
+        </section>
+      )}
 
       {/* ----------------------------------------------------- player card */}
       <section className="section" id="player">
@@ -177,6 +186,9 @@ export default function Home() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Mark size={26} />
             <Wordmark height={14} />
+            {PUMP_URL && (
+              <a href={PUMP_URL} target="_blank" rel="noopener noreferrer" className="tag tag-signal" style={{ textDecoration: "none", marginLeft: 6 }}>$ZEREBLAST</a>
+            )}
           </div>
           <div className="hud" style={{ display: "flex", flexWrap: "wrap", gap: 18, fontSize: 7, letterSpacing: ".18em" }}>
             <a href="https://x.com/0xzerebro" target="_blank" rel="noopener noreferrer" style={{ color: "var(--bone-2)" }}>@0XZEREBRO</a>

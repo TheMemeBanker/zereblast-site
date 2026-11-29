@@ -28,7 +28,7 @@ export default function TokenPanel() {
         <div className="eyebrow" style={{ color: "var(--violet-hi)" }}>THE TOKEN · SOLANA</div>
         <div style={{ marginTop: 12 }}><Wordmark text="$ZEREBLAST" height={40} /></div>
         <p style={{ margin: "14px 0 0", fontSize: 15, lineHeight: 1.55, color: "var(--bone-2)", maxWidth: 520 }}>
-          The coin behind the cartridge. Holders and daily players share the $ZEREBRO rewards reserve at game launch. Only ever copy the address from this box, never from a wallet history or an explorer.
+          The coin behind the unit. Holders and daily players share the $ZEREBRO rewards reserve at game launch. Only ever copy the address from this box, never from a wallet history or an explorer.
         </p>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
