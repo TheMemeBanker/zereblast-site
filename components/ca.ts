@@ -6,5 +6,5 @@
  * under the hero and the footer link. Verify a new mint on-chain + DexScreener
  * before changing this.
  */
-export const CA = ""; // 2026-12-09 CT: 2DXCji4w…pump unlinked pending a new mint (verify the next one on-chain before setting it here)
+export const CA = "7Phqo8SR2PezRoRvMeFga5Yzqp61hkBZ7LK9vk31pump"; // verified on-chain 2026-12-09 CT before wiring
 export const PUMP_URL = CA ? `https://pump.fun/coin/${CA}` : "";
