@@ -276,6 +276,8 @@ function TrophyIcon({ kind }: { kind: string }) {
       return <Flame size={34} />;
     case "mission":
       return <Check size={34} />;
+    case "combo":
+      return <span className="display" style={{ fontSize: 26, color: "var(--ink)" }}>x4</span>;
     case "score":
       return <Star size={34} color="var(--pink)" />;
     default:
@@ -287,7 +289,7 @@ export function TrophyCase() {
   const p = useProgress();
   const badges = p?.badges ?? [];
   const on = badges.filter((b) => b.unlocked).length;
-  const total = badges.length || 12;
+  const total = badges.length || 13;
   return (
     <div>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, marginBottom: 18 }}>

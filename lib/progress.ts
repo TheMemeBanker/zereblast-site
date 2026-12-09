@@ -19,8 +19,8 @@ export const SCORE_EVENT = "zereblast:score";
 export const DROP_EVENT = "zereblast:drop";
 export const EQUIP_EVENT = "zereblast:equip";
 
-export type Run = { d: string; score: number; wave: number; coins: number; bosses: number };
-type Totals = { coins: number; bosses: number; bestWave: number; missionDays: number };
+export type Run = { d: string; score: number; wave: number; coins: number; bosses: number; combo?: number };
+type Totals = { coins: number; bosses: number; bestWave: number; missionDays: number; bestCombo: number };
 type MissionStore = { day: string; done: string[]; all: boolean };
 
 export type Mission = { id: string; name: string; desc: string; test: (today: Run[]) => boolean; progress: (today: Run[]) => [number, number] };
@@ -152,6 +152,7 @@ const POOL: Mission[] = [
   { id: "coins", name: "COIN RUN", desc: "Grab 5 Z coins in a single run", test: (t) => bestOf(t, (r) => r.coins) >= 5, progress: (t) => [Math.min(5, bestOf(t, (r) => r.coins)), 5] },
   { id: "entity", name: "ENTITY DOWN", desc: "Take the Entity down once today", test: (t) => t.some((r) => r.bosses >= 1), progress: (t) => [t.some((r) => r.bosses >= 1) ? 1 : 0, 1] },
   { id: "three", name: "THREE RUNS", desc: "Finish three runs today", test: (t) => t.length >= 3, progress: (t) => [Math.min(3, t.length), 3] },
+  { id: "combo", name: "COMBO 15", desc: "Chain a 15-kill combo in one run", test: (t) => bestOf(t, (r) => r.combo ?? 0) >= 15, progress: (t) => [Math.min(15, bestOf(t, (r) => r.combo ?? 0)), 15] },
   { id: "ten", name: "TEN THOUSAND", desc: "Score 10,000 in a single run", test: (t) => bestOf(t, (r) => r.score) >= 10000, progress: (t) => [Math.min(10000, bestOf(t, (r) => r.score)), 10000] },
 ];
 
@@ -179,7 +180,8 @@ export const BADGES: Badge[] = [
   { id: "coins", name: "HOARD", desc: "Collect 50 Z coins all-time", icon: "coin", test: (p) => p.totals.coins >= 50 },
   { id: "streak3", name: "THREE DAYS", desc: "Play three days in a row", icon: "streak", test: (p) => p.streak >= 3 },
   { id: "streak7", name: "ONE WEEK", desc: "Play seven days in a row", icon: "streak", test: (p) => p.streak >= 7 },
-  { id: "mission", name: "MISSION DAY", desc: "Clear all three missions in a day", icon: "mission", test: (p) => p.totals.missionDays >= 1 },
+  { id: "mission", name: "QUEST DAY", desc: "Clear all three quests in a day", icon: "mission", test: (p) => p.totals.missionDays >= 1 },
+  { id: "combo", name: "COMBO KING", desc: "Chain a 30-kill combo", icon: "combo", test: (p) => p.totals.bestCombo >= 30 },
 ];
 
 /* ------------------------------------------------------------- read */
@@ -188,7 +190,7 @@ function core(): ProgressCore {
   const today = utcDay();
   const days = readJSON<string[]>(KEY_DAYS, []);
   const runs = readJSON<Run[]>(KEY_RUNS, []);
-  const totals = { coins: 0, bosses: 0, bestWave: 0, missionDays: 0, ...readJSON<Partial<Totals>>(KEY_TOTALS, {}) };
+  const totals = { coins: 0, bosses: 0, bestWave: 0, missionDays: 0, bestCombo: 0, ...readJSON<Partial<Totals>>(KEY_TOTALS, {}) };
   return {
     best: readJSON<number>(KEY_BEST, 0),
     plays: readJSON<number>(KEY_PLAYS, 0),
@@ -235,7 +237,7 @@ export function readProgress(): Progress {
 
 /* ------------------------------------------------------------ write */
 
-export function recordRun(run: { score: number; wave: number; coins: number; bosses: number }): RunResult {
+export function recordRun(run: { score: number; wave: number; coins: number; bosses: number; combo?: number }): RunResult {
   const before = readProgress();
   const today = utcDay();
 
@@ -249,6 +251,7 @@ export function recordRun(run: { score: number; wave: number; coins: number; bos
     bosses: before.totals.bosses + run.bosses,
     bestWave: Math.max(before.totals.bestWave, run.wave),
     missionDays: before.totals.missionDays,
+    bestCombo: Math.max(before.totals.bestCombo, run.combo ?? 0),
   };
   let xp = before.xp + run.score;
 

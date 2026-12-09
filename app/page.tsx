@@ -196,7 +196,7 @@ export default function Home() {
       {/* -------------------------------------------------------- trophies */}
       <section className="section section-pink" id="trophies">
         <div className="wrap">
-          <SecHead ribbon="04 · BRAGGING RIGHTS" title="TROPHY CASE" fill="var(--pink)" lede="Twelve trophies. Earned in the game, never bought." />
+          <SecHead ribbon="04 · BRAGGING RIGHTS" title="TROPHY CASE" fill="var(--pink)" lede="Thirteen trophies. Earned in the game, never bought." />
           <TrophyCase />
         </div>
       </section>

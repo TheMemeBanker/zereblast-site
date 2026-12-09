@@ -23,7 +23,7 @@ function Block({ color, size = 34, big }: { color: string; size?: number; big?: 
 
 const STEPS = [
   { n: "1", bg: "var(--gold)", title: "HIT PLAY", body: "The game opens right here. No account, no download, no wallet. Keyboard or touch." },
-  { n: "2", bg: "var(--pink)", title: "DODGE & BLAST", body: "You fire on your own. Steer under the glitch blocks, grab Z coins and power ups, survive the waves." },
+  { n: "2", bg: "var(--pink)", title: "COMBO & UPGRADE", body: "You fire on your own. Chain kills for up to x4 points, and pick a new upgrade every third wave to build your run." },
   { n: "3", bg: "var(--mint)", title: "LOOT & LEVEL", body: "Every point is XP. Quests, trophies and the daily drop stack on top. Levels unlock the Blast Pass." },
 ];
 
@@ -63,6 +63,8 @@ export default function HowToPlay() {
             <li>Three lives. A hit costs one, and so does a block that reaches the floor.</li>
             <li>A new wave every 15 seconds: faster, denser, bigger.</li>
             <li>Every fourth wave, the Entity breaches.</li>
+            <li><b>Combos:</b> chain kills fast. Every 5 in a row adds x0.5 to your points, up to x4. Getting hit resets it.</li>
+            <li><b>Upgrades:</b> every third wave, pick 1 of 3: rapid fire, twin shot, piercing, coin magnet, extra life or turbo. They stack.</li>
           </ul>
         </div>
         <div className="card" style={{ padding: 22 }}>

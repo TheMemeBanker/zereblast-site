@@ -33,11 +33,30 @@ const BG = "#140636";
 const FLOOR = "#2b0f6b";
 
 type Enemy = { x: number; y: number; s: number; vy: number; hp: number; max: number; color: string; seed: number; sway: number };
-type Shot = { x: number; y: number; vx: number; vy: number };
+type Shot = { x: number; y: number; vx: number; vy: number; pierce?: number; hit?: number };
+type Pop = { x: number; y: number; text: string; life: number; color: string };
 type Drop = { x: number; y: number; vy: number; kind: "coin" | "power"; t: number };
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string };
 type Boss = { x: number; y: number; w: number; h: number; cell: number; hp: number; max: number; t: number; hit: number; dir: number; dropT: number };
-type Phase = "title" | "play" | "over";
+type Phase = "title" | "play" | "perk" | "over";
+
+/* ------------------------------------------------------------ perks
+ * Every third wave the run pauses and you pick one of three upgrades.
+ * They stack for the rest of the run, so no two runs play the same.
+ */
+type PerkId = "rapid" | "twin" | "pierce" | "magnet" | "heal" | "speed";
+type Perk = { id: PerkId; name: string; desc: string; max: number; color: string };
+const PERKS: Perk[] = [
+  { id: "rapid", name: "RAPID FIRE", desc: "Shoot 15% faster", max: 3, color: "#ffc93c" },
+  { id: "twin", name: "TWIN SHOT", desc: "Fire two bolts side by side", max: 1, color: "#38b6ff" },
+  { id: "pierce", name: "PIERCING", desc: "Bolts punch through one more block", max: 2, color: "#ff3d7f" },
+  { id: "magnet", name: "COIN MAGNET", desc: "Pull coins and power ups in from further away", max: 2, color: "#2ee6a8" },
+  { id: "heal", name: "EXTRA LIFE", desc: "+1 life (up to 5)", max: 99, color: "#ff5a36" },
+  { id: "speed", name: "TURBO", desc: "Move 15% faster", max: 2, color: "#7c4dff" },
+];
+// local playtest builds only (NEXT_PUBLIC_ZB_TEST=1): many lives, 4 s waves. Inlined as false in the real build.
+const TEST = process.env.NEXT_PUBLIC_ZB_TEST === "1";
+const comboMult = (c: number) => Math.min(4, 1 + Math.floor(c / 5) * 0.5);
 
 type Game = {
   W: number; H: number; t: number;
@@ -49,6 +68,8 @@ type Game = {
   stars: { x: number; y: number; z: number; c: string }[];
   boss: Boss | null; bossKills: number; bannerText: string;
   over: boolean; paused: boolean;
+  combo: number; comboT: number; bestCombo: number; pops: Pop[];
+  perks: Partial<Record<PerkId, number>>; perkPending: boolean;
 };
 
 /** Tiny WebAudio synth — square-wave blips, no assets. */
@@ -104,11 +125,13 @@ function makeGame(W: number, H: number): Game {
     W, H, t: 0,
     px: W / 2, py: H - 30, pw: 22, ph: 28,
     target: null, left: false, right: false,
-    hp: 3, score: 0, coins: 0, wave: 1, waveT: 0, banner: 1.6,
+    hp: TEST ? 40 : 3, score: 0, coins: 0, wave: 1, waveT: 0, banner: 1.6,
     spawnT: 0.8, fireT: 0, power: 0, powerDrop: 14, shake: 0, hurt: 0,
     enemies: [], shots: [], drops: [], parts: [], stars,
     boss: null, bossKills: 0, bannerText: "WAVE 1",
     over: false, paused: false,
+    combo: 0, comboT: 0, bestCombo: 0, pops: [],
+    perks: {}, perkPending: false,
   };
 }
 
@@ -122,6 +145,11 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
   const shotColor = useRef<string>("#ffffff");
 
   const [phase, setPhase] = useState<Phase>("title");
+  const [choices, setChoices] = useState<(Perk & { lv: number | null })[]>([]);
+  const [perkWave, setPerkWave] = useState(0);
+  const [lastCombo, setLastCombo] = useState(0);
+  const [lastPerks, setLastPerks] = useState<string[]>([]);
+  const [shared, setShared] = useState(false);
   const [dims, setDims] = useState({ W: 320, H: 240, cssW: 640, cssH: 480 });
   const [best, setBest] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -183,7 +211,12 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
 
   const finish = useCallback((g: Game) => {
     g.over = true;
-    const r = recordRun({ score: g.score, wave: g.wave, coins: g.coins, bosses: g.bossKills });
+    const r = recordRun({ score: g.score, wave: g.wave, coins: g.coins, bosses: g.bossKills, combo: g.bestCombo });
+    setLastCombo(g.bestCombo);
+    setLastPerks(Object.entries(g.perks).map(([id, lv]) => {
+      const pk = PERKS.find((x) => x.id === id);
+      return pk ? (pk.max > 1 && lv && lv > 1 ? `${pk.name} x${lv}` : pk.name) : id;
+    }));
     setBest(r.progress.best);
     setStreak(r.progress.streak);
     setPlays(r.progress.plays);
@@ -222,6 +255,20 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
       g.t += dt;
       update(dt);
       draw();
+      if (g.perkPending && !g.over) {
+        g.perkPending = false;
+        const pool = PERKS.filter((pk) => (g.perks[pk.id] ?? 0) < pk.max && !(pk.id === "heal" && g.hp >= 5));
+        const pick: Perk[] = [];
+        while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        if (pick.length) {
+          g.left = g.right = false;
+          g.target = null;
+          s?.beep(784, 0.18, "square", 0.04, 400);
+          setChoices(pick.map((pk) => ({ ...pk, lv: pk.id === "heal" ? null : (g.perks[pk.id] ?? 0) + 1 })));
+          setPerkWave(g.wave);
+          setPhase("perk");
+        }
+      }
     };
 
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -236,6 +283,14 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
       g.hp -= 1;
       g.hurt = 0.6;
       g.shake = 0.35;
+      if (g.combo >= 5) g.pops.push({ x: g.px, y: g.py - 20, text: "COMBO LOST", life: 0.9, color: ORANGE });
+      g.combo = 0;
+      g.comboT = 0;
+      try {
+        navigator.vibrate?.(60);
+      } catch {
+        /* no haptics */
+      }
       s?.beep(110, 0.25, "sawtooth", 0.05, -60);
       burst(g.px, g.py, ORANGE, 16, 90);
       if (g.hp <= 0) finish(g);
@@ -243,7 +298,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
 
     const update = (dt: number) => {
       const { W, H } = g;
-      const speed = 170;
+      const speed = 170 * Math.pow(1.15, g.perks.speed ?? 0);
       let dx = 0;
       if (g.left) dx -= 1;
       if (g.right) dx += 1;
@@ -255,12 +310,13 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
 
       // waves
       g.waveT += dt;
-      if (g.waveT >= 15) {
+      if (g.waveT >= (TEST ? 4 : 15)) {
         g.waveT = 0;
         g.wave += 1;
         g.banner = 1.6;
         g.bannerText = `WAVE ${g.wave}`;
         s?.beep(660, 0.12, "square", 0.04, 300);
+        if (g.wave % 3 === 0) g.perkPending = true;
         if (g.wave % 4 === 0 && !g.boss) {
           const cell = 2;
           const max = 14 + g.wave * 2;
@@ -294,7 +350,9 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
             s?.beep(140, 0.04, "square", 0.02);
             if (b.hp <= 0) {
               g.bossKills += 1;
-              g.score += Math.round(2500 * (1 + (g.wave - 1) * 0.25));
+              const bossPts = Math.round(2500 * (1 + (g.wave - 1) * 0.25) * comboMult(g.combo));
+              g.score += bossPts;
+              g.pops.push({ x: b.x, y: b.y, text: `+${bossPts}`, life: 1.4, color: YELLOW });
               burst(b.x, b.y, SIGIL_COLOR, 60, 160);
               burst(b.x, b.y, CREAM, 20, 90);
               for (let i = 0; i < 4; i++) g.drops.push({ x: b.x + rnd(-24, 24), y: b.y + rnd(-10, 10), vy: 44, kind: "coin", t: 0 });
@@ -310,6 +368,15 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         if (g.boss && Math.abs(b.x - g.px) < (b.w + g.pw) / 2 - 4 && Math.abs(b.y - g.py) < (b.h + g.ph) / 2 - 4) hurt();
       }
       g.banner = Math.max(0, g.banner - dt);
+      if (g.comboT > 0) {
+        g.comboT -= dt;
+        if (g.comboT <= 0) g.combo = 0;
+      }
+      for (const pp of g.pops) {
+        pp.y -= 22 * dt;
+        pp.life -= dt;
+      }
+      g.pops = g.pops.filter((pp) => pp.life > 0);
       g.power = Math.max(0, g.power - dt);
       g.shake = Math.max(0, g.shake - dt);
       g.hurt = Math.max(0, g.hurt - dt);
@@ -317,9 +384,15 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
       // firing
       g.fireT -= dt;
       if (g.fireT <= 0) {
-        g.fireT = g.power > 0 ? 0.11 : 0.19;
+        g.fireT = (g.power > 0 ? 0.11 : 0.19) * Math.pow(0.85, g.perks.rapid ?? 0);
         const y = g.py - g.ph / 2;
-        g.shots.push({ x: g.px, y, vx: 0, vy: -260 });
+        const pierce = g.perks.pierce ?? 0;
+        if (g.perks.twin) {
+          g.shots.push({ x: g.px - 3, y, vx: 0, vy: -260, pierce });
+          g.shots.push({ x: g.px + 3, y, vx: 0, vy: -260, pierce });
+        } else {
+          g.shots.push({ x: g.px, y, vx: 0, vy: -260, pierce });
+        }
         if (g.power > 0) {
           g.shots.push({ x: g.px - 5, y: y + 4, vx: -70, vy: -240 });
           g.shots.push({ x: g.px + 5, y: y + 4, vx: 70, vy: -240 });
@@ -361,14 +434,30 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         e.x += Math.sin(g.t * 2 + e.seed) * e.sway * dt;
         e.x = Math.max(e.s / 2, Math.min(W - e.s / 2, e.x));
         for (const sh of g.shots) {
+          if (sh.y < -50 || sh.hit === e.seed || e.y > H + 500) continue;
           if (Math.abs(sh.x - e.x) < e.s / 2 + 1 && Math.abs(sh.y - e.y) < e.s / 2 + 2) {
-            sh.y = -99;
+            if (sh.pierce && sh.pierce > 0) {
+              sh.pierce -= 1;
+              sh.hit = e.seed;
+            } else {
+              sh.y = -99;
+            }
             e.hp -= 1;
             burst(sh.x, sh.y, e.color, 3, 40);
             if (e.hp <= 0) {
               e.y = H + 999;
               const pts = (e.max === 3 ? 350 : 100) * (1 + Math.floor((g.wave - 1) / 2) * 0.5);
-              g.score += Math.round(pts);
+              g.combo = g.comboT > 0 ? g.combo + 1 : 1;
+              g.comboT = 1.8;
+              g.bestCombo = Math.max(g.bestCombo, g.combo);
+              const mult = comboMult(g.combo);
+              const got = Math.round(pts * mult);
+              g.score += got;
+              g.pops.push({ x: e.x, y: e.y, text: `+${got}`, life: 0.7, color: mult > 1 ? YELLOW : CREAM });
+              if (g.combo % 5 === 0) {
+                g.pops.push({ x: W / 2, y: 46, text: `COMBO x${comboMult(g.combo)}`, life: 1.1, color: MINT });
+                s?.beep(880 + Math.min(8, g.combo / 5) * 80, 0.09, "square", 0.035, 200);
+              }
               burst(e.x, e.y - 0, e.color, e.max === 3 ? 18 : 9, e.max === 3 ? 110 : 70);
               s?.beep(e.max === 3 ? 180 : 320, 0.08, "square", 0.03, -120);
               const r = Math.random();
@@ -396,7 +485,12 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
       for (const d of g.drops) {
         d.y += d.vy * dt;
         d.t += dt;
-        if (Math.abs(d.x - g.px) < 14 && Math.abs(d.y - g.py) < 18) {
+        const mag = g.perks.magnet ?? 0;
+        if (mag && Math.abs(d.x - g.px) < 60 * mag && d.y > g.py - 90 * mag) {
+          d.x += Math.sign(g.px - d.x) * Math.min(Math.abs(g.px - d.x), 90 * dt);
+          d.y += 30 * dt;
+        }
+        if (Math.abs(d.x - g.px) < 14 + 6 * mag && Math.abs(d.y - g.py) < 18 + 6 * mag) {
           d.y = H + 999;
           if (d.kind === "coin") {
             g.coins += 1;
@@ -538,10 +632,37 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
       ctx.fillStyle = CREAM;
       ctx.textAlign = "left";
       ctx.fillText(pad(g.score), 4, 4);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < Math.min(Math.max(3, g.hp), 5); i++) {
         ctx.fillStyle = i < g.hp ? ORANGE : FLOOR;
         ctx.fillRect(4 + i * 7, 14, 5, 3);
       }
+      // combo meter
+      if (g.combo >= 2) {
+        const m = comboMult(g.combo);
+        ctx.textAlign = "left";
+        ctx.fillStyle = m > 1 ? MINT : CREAM;
+        ctx.fillText(`${g.combo} COMBO${m > 1 ? ` x${m}` : ""}`, 4, 22);
+        ctx.fillStyle = FLOOR;
+        ctx.fillRect(4, 31, 40, 2);
+        ctx.fillStyle = m > 1 ? MINT : CREAM;
+        ctx.fillRect(4, 31, Math.round(40 * Math.max(0, g.comboT / 1.8)), 2);
+      }
+      // perks held
+      const held = PERKS.filter((pk) => (g.perks[pk.id] ?? 0) > 0 && pk.id !== "heal");
+      held.forEach((pk, i) => {
+        ctx.fillStyle = pk.color;
+        ctx.fillRect(4 + i * 8, H - 7, 6, 4);
+      });
+      // score pops
+      ctx.font = font(6);
+      ctx.textAlign = "center";
+      for (const pp of g.pops) {
+        ctx.globalAlpha = Math.min(1, pp.life * 2.5);
+        ctx.fillStyle = pp.color;
+        ctx.fillText(pp.text, Math.round(pp.x), Math.round(pp.y));
+      }
+      ctx.globalAlpha = 1;
+      ctx.font = font(7);
       ctx.textAlign = "right";
       ctx.fillStyle = YELLOW;
       ctx.fillText(`W${g.wave}`, W - 4, 4);
@@ -589,9 +710,34 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
     }
     setPaused(false);
     setResult(null);
+    setChoices([]);
+    setShared(false);
     setPhase("play");
     synth.current.beep(523, 0.08, "square", 0.04, 300);
   }, [dims.W, dims.H, muted]);
+
+  const choosePerk = useCallback((id: PerkId) => {
+    const g = gameRef.current;
+    if (!g) return;
+    const pk = PERKS.find((x) => x.id === id);
+    if (id === "heal") g.hp = Math.min(5, g.hp + 1);
+    else g.perks[id] = (g.perks[id] ?? 0) + 1;
+    g.bannerText = pk?.name ?? "UPGRADE";
+    g.banner = 1.2;
+    synth.current?.beep(1046, 0.14, "square", 0.04, 500);
+    setChoices([]);
+    setPhase("play");
+  }, []);
+
+  const share = useCallback(() => {
+    const text = `I scored ${last.score.toLocaleString("en-US")} on ZEREBLAST (wave ${last.wave}${lastCombo >= 5 ? `, ${lastCombo}-kill combo` : ""}). Beat me:`;
+    try {
+      window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent("https://zereblast.org")}`, "_blank", "noopener,noreferrer");
+      setShared(true);
+    } catch {
+      /* popup blocked: nothing else to do */
+    }
+  }, [last.score, last.wave, lastCombo]);
 
   const close = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -622,6 +768,12 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
           g.paused = !g.paused;
           setPaused(g.paused);
         }
+      } else if (phase === "perk") {
+        const idx = ["Digit1", "Digit2", "Digit3", "Numpad1", "Numpad2", "Numpad3"].indexOf(e.code) % 3;
+        if (idx >= 0 && choices[idx]) {
+          e.preventDefault();
+          choosePerk(choices[idx].id);
+        }
       } else if ((phase === "title" || phase === "over") && (e.code === "Enter" || e.code === "Space")) {
         e.preventDefault();
         start();
@@ -639,7 +791,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, [open, phase, start, close]);
+  }, [open, phase, start, close, choices, choosePerk]);
 
   const pointerTo = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const g = gameRef.current;
@@ -699,11 +851,37 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
 
           {phase !== "play" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-4" style={{ background: "radial-gradient(circle at 50% 40%, rgba(91,43,217,.75), rgba(20,6,54,.94) 70%)", color: "#fff", ...ui }}>
-              {phase === "title" ? (
+              {phase === "perk" ? (
+                <>
+                  <div className="sticker" style={{ fontSize: dims.cssW < 400 ? 26 : 34, ["--fill" as string]: "var(--gold)" }}>UPGRADE!</div>
+                  <div style={{ fontSize: 13, color: "rgba(255,255,255,.8)" }}>Wave {perkWave} reached. Pick one, it stacks for the rest of the run.</div>
+                  <div style={{ display: "flex", flexDirection: dims.cssW < 520 ? "column" : "row", gap: 10, width: "100%", maxWidth: 620, justifyContent: "center" }}>
+                    {choices.map((pk, i) => {
+                      const lv = pk.lv;
+                      return (
+                        <button
+                          key={pk.id}
+                          type="button"
+                          onClick={() => choosePerk(pk.id)}
+                          className="card"
+                          style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: dims.cssW < 520 ? "row" : "column", alignItems: "center", gap: dims.cssW < 520 ? 10 : 6, padding: dims.cssW < 520 ? "8px 12px" : "14px 10px", cursor: "pointer", color: "var(--ink)", textAlign: dims.cssW < 520 ? "left" : "center", boxShadow: "0 5px 0 var(--ink)" }}
+                        >
+                          <span style={{ display: "grid", placeItems: "center", flex: "none", width: 34, height: 34, borderRadius: 10, background: pk.color, border: "3px solid var(--ink)", fontFamily: "var(--font-lilita)", fontSize: 18, color: "#fff", textShadow: "0 2px 0 var(--ink)" }}>{i + 1}</span>
+                          <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                            <span className="display" style={{ fontSize: 17 }}>{pk.name}{lv && pk.max > 1 ? ` ${lv}` : ""}</span>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)", lineHeight: 1.3 }}>{pk.desc}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div style={{ fontSize: 11, color: "rgba(255,255,255,.55)" }}>TAP A CARD OR PRESS 1 · 2 · 3</div>
+                </>
+              ) : phase === "title" ? (
                 <>
                   <Wordmark size={dims.cssW < 400 ? 34 : 46} />
                   <div style={{ fontSize: dims.cssW < 400 ? 13 : 15, lineHeight: 1.5, maxWidth: 380, color: "rgba(255,255,255,.85)" }}>
-                    Glitch blocks are breaching the field. Blast them, grab the Z coins, keep your 3 lives. Every 4th wave the Entity shows up.
+                    Glitch blocks are breaching the field. Chain kills for combo multipliers, pick an upgrade every 3rd wave, keep your lives. Every 4th wave the Entity shows up.
                   </div>
                   <button onClick={start} className="btn btn-gold btn-shine pulse" style={{ fontSize: 22, padding: "14px 28px" }}>
                     PLAY
@@ -722,10 +900,22 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
                   <div style={{ fontSize: 13, color: "rgba(255,255,255,.75)" }}>
                     WAVE {last.wave} · {last.coins} Z COIN{last.coins === 1 ? "" : "S"}{last.bosses ? ` · ${last.bosses} ENTIT${last.bosses === 1 ? "Y" : "IES"} DOWN` : ""}
                   </div>
+                  {(lastCombo >= 2 || lastPerks.length > 0) && (
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.7)", maxWidth: 420 }}>
+                      {lastCombo >= 2 ? `BEST COMBO ${lastCombo} (x${comboMult(lastCombo)})` : ""}
+                      {lastCombo >= 2 && lastPerks.length ? " · " : ""}
+                      {lastPerks.length ? lastPerks.join(", ") : ""}
+                    </div>
+                  )}
                   {result && <RunSummary r={result} />}
-                  <button onClick={start} className="btn btn-gold btn-shine" style={{ fontSize: 20, padding: "12px 24px" }}>
-                    PLAY AGAIN
-                  </button>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+                    <button onClick={start} className="btn btn-gold btn-shine" style={{ fontSize: 20, padding: "12px 24px" }}>
+                      PLAY AGAIN
+                    </button>
+                    <button onClick={share} className="btn btn-sky" style={{ fontSize: 16, padding: "12px 18px" }}>
+                      {shared ? "SHARED!" : "SHARE SCORE"}
+                    </button>
+                  </div>
                 </>
               )}
             </div>
