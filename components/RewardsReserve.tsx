@@ -51,21 +51,26 @@ export default function RewardsReserve() {
   }, []);
 
   return (
-    <div className="card" style={{ padding: "clamp(18px, 3vw, 28px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, alignItems: "center" }}>
+    <div className="card" style={{ position: "relative", overflow: "hidden", padding: "clamp(20px, 3vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 24, alignItems: "center", background: "linear-gradient(135deg, #fff, #f1eaff)" }}>
       <div>
-        <div className="eyebrow">REWARDS RESERVE · LIVE ON-CHAIN</div>
-        <div className="display" style={{ fontSize: "clamp(30px, 5vw, 54px)", marginTop: 8, color: "var(--violet-hi)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+          <span className="chip chip-mint">
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ink)", display: "inline-block" }} aria-hidden="true" /> LIVE ON-CHAIN
+          </span>
+          <span className="chip">READ ON EVERY PAGE LOAD</span>
+        </div>
+        <div className="sticker" style={{ fontSize: "clamp(40px, 6.4vw, 76px)", marginTop: 16, ["--fill" as string]: "var(--grape-hi)" }}>
           {balance !== null ? `${fmt(balance)} $ZEREBRO` : "VERIFY ON-CHAIN"}
         </div>
-        <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5, color: "var(--bone-2)", maxWidth: 520 }}>
-          Set aside for holders and daily players, claimed on-chain at game launch. The number above is read from the wallet every time this page loads. It is a plan, not a guarantee.
+        <p style={{ margin: "14px 0 0", lineHeight: 1.55, color: "var(--ink-2)", maxWidth: 540 }}>
+          Set aside for holders and daily players, claimed on-chain at game launch. The number above is read straight from the wallet every time this page loads. It is a plan, not a guarantee.
         </p>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start" }}>
-        <a className="btn btn-sm" href={`https://solscan.io/account/${RESERVE_WALLET}`} target="_blank" rel="noopener noreferrer">
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
+        <a className="btn btn-grape" href={`https://solscan.io/account/${RESERVE_WALLET}`} target="_blank" rel="noopener noreferrer">
           VERIFY ON SOLSCAN
         </a>
-        <div className="hud" style={{ fontSize: 7, letterSpacing: ".14em", color: "var(--muted)", wordBreak: "break-all" }}>{RESERVE_WALLET}</div>
+        <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontWeight: 700, fontSize: 12, color: "var(--muted)", wordBreak: "break-all" }}>{RESERVE_WALLET}</div>
       </div>
     </div>
   );

@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { CA, PUMP_URL } from "./ca";
-import { Bolt, Wordmark } from "./Brand";
+import { Mark, Wordmark } from "./Brand";
 
 /**
  * $ZEREBLAST on the page. One source: components/ca.ts.
- * CA set   -> address box (click to copy) + BUY ON PUMP.FUN.
- * CA empty -> renders nothing. The page does not mount the module at all without an address.
+ * CA set   -> coin card: address box (click to copy), COPY + BUY ON PUMP.FUN.
+ * CA empty -> renders nothing. The page does not mount the module without an address.
  */
-export default function TokenPanel() {
+function useCopy() {
   const [copied, setCopied] = useState(false);
   const copy = () => {
     if (!CA) return;
@@ -21,45 +21,41 @@ export default function TokenPanel() {
       /* the address is still selectable on screen */
     }
   };
+  return { copied, copy };
+}
+
+export default function TokenPanel() {
+  const { copied, copy } = useCopy();
   if (!CA) return null;
   return (
-    <div id="token" className="card-ink" style={{ padding: "clamp(18px, 3vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24, alignItems: "center" }}>
-      <div>
-        <div className="eyebrow" style={{ color: "var(--violet-hi)" }}>THE TOKEN · SOLANA</div>
-        <div style={{ marginTop: 12 }}><Wordmark text="$ZEREBLAST" height={40} /></div>
-        <p style={{ margin: "14px 0 0", fontSize: 15, lineHeight: 1.55, color: "var(--bone-2)", maxWidth: 520 }}>
-          The coin behind the unit. Holders and daily players share the $ZEREBRO rewards reserve at game launch. Only ever copy the address from this box, never from a wallet history or an explorer.
-        </p>
+    <div id="token" className="card" style={{ padding: "clamp(20px, 3vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 290px), 1fr))", gap: 26, alignItems: "center", background: "linear-gradient(135deg, #fff, var(--sun-2))" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+        <div className="bob" style={{ ["--r" as string]: "-8deg" }}>
+          <Mark size={112} />
+        </div>
+        <div>
+          <div className="eyebrow">THE TOKEN · SOLANA</div>
+          <div style={{ marginTop: 8 }}><Wordmark size={40} /></div>
+          <p style={{ margin: "12px 0 0", lineHeight: 1.55, color: "var(--ink-2)", maxWidth: 460 }}>
+            The coin behind the arcade. Holders and daily players share the $ZEREBRO rewards vault at game launch. Only ever copy the address from this card, never from a wallet history or an explorer.
+          </p>
+        </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div className="eyebrow" style={{ color: "var(--bone-2)" }}>CONTRACT ADDRESS</div>
+        <div className="eyebrow" style={{ color: "var(--ink-2)" }}>CONTRACT ADDRESS · TAP TO COPY</div>
         <button
           type="button"
           onClick={copy}
-          className="hud"
-          disabled={!CA}
-          style={{ textAlign: "left", wordBreak: "break-all", padding: "14px 14px", border: "1px solid var(--signal-line)", background: CA ? "var(--void)" : "transparent", color: CA ? "var(--signal-hi)" : "var(--amber)", fontSize: CA ? 9 : 11, letterSpacing: ".12em", lineHeight: 1.8, cursor: CA ? "pointer" : "default", boxShadow: CA ? "4px 4px 0 var(--violet)" : "none" }}
-          title={CA ? "Click to copy" : "Contract address drops soon"}
-          aria-label={CA ? "Copy the contract address" : "Contract address drops soon"}
+          style={{ textAlign: "left", wordBreak: "break-all", padding: "14px 16px", border: "3px solid var(--ink)", borderRadius: 16, background: copied ? "var(--mint)" : "var(--paper)", color: "var(--ink)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontWeight: 700, fontSize: 14, lineHeight: 1.5, cursor: "pointer", boxShadow: "0 5px 0 var(--ink)" }}
+          title="Click to copy"
+          aria-label="Copy the contract address"
         >
-          {CA || "CA DROPS SOON"}
+          {CA}
         </button>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-          {CA ? (
-            <>
-              <button type="button" onClick={copy} className="btn btn-sm" style={{ background: copied ? "var(--amber)" : "transparent", color: copied ? "var(--void)" : "var(--bone)" }}>
-                {copied ? "COPIED" : "COPY CA"}
-              </button>
-              <a className="btn btn-sm btn-primary" href={PUMP_URL} target="_blank" rel="noopener noreferrer">
-                <Bolt size={10} color="var(--void)" /> BUY ON PUMP.FUN
-              </a>
-            </>
-          ) : (
-            <span className="tag tag-yellow">STAY TUNED</span>
-          )}
-          <a href="#rewards" className="hud" style={{ fontSize: 8, letterSpacing: ".16em", color: "var(--bone-2)" }}>
-            REWARDS RESERVE
-          </a>
+          <button type="button" onClick={copy} className="btn btn-sm">{copied ? "COPIED!" : "COPY CA"}</button>
+          <a className="btn btn-sm btn-pink" href={PUMP_URL} target="_blank" rel="noopener noreferrer">BUY ON PUMP.FUN</a>
+          <a href="#vault" style={{ fontWeight: 700, fontSize: 14, color: "var(--grape)" }}>REWARDS VAULT ↓</a>
         </div>
       </div>
     </div>
@@ -67,23 +63,13 @@ export default function TokenPanel() {
 }
 
 /** Compact "CA" chip: label + full address, click to copy. Renders nothing while the CA is empty. */
-export function CaChip({ dark = false }: { dark?: boolean }) {
-  const [copied, setCopied] = useState(false);
+export function CaChip() {
+  const { copied, copy } = useCopy();
   if (!CA) return null;
-  const copy = () => {
-    try {
-      void navigator.clipboard?.writeText(CA);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* selectable on screen */
-    }
-  };
-  const fg = dark ? "var(--bone)" : "var(--bone)";
   return (
-    <button type="button" onClick={copy} className="hud" title="Click to copy the contract address" aria-label="Copy the contract address" style={{ display: "inline-flex", alignItems: "stretch", maxWidth: "100%", border: `1px solid ${fg}`, background: "transparent", color: fg, cursor: "pointer", padding: 0, textAlign: "left" }}>
-      <span style={{ display: "flex", alignItems: "center", padding: "8px 10px", background: copied ? "var(--amber)" : "var(--signal)", color: "var(--void)", fontSize: 8, letterSpacing: ".2em", borderRight: `1px solid ${fg}` }}>{copied ? "COPIED" : "CA"}</span>
-      <span style={{ display: "flex", alignItems: "center", padding: "8px 10px", fontSize: 8, letterSpacing: ".1em", wordBreak: "break-all", lineHeight: 1.6 }}>{CA}</span>
+    <button type="button" onClick={copy} title="Click to copy the contract address" aria-label="Copy the contract address" style={{ display: "inline-flex", alignItems: "stretch", maxWidth: "100%", border: "3px solid var(--ink)", borderRadius: 14, background: "var(--paper)", color: "var(--ink)", cursor: "pointer", padding: 0, textAlign: "left", overflow: "hidden", boxShadow: "0 4px 0 var(--ink)" }}>
+      <span style={{ display: "flex", alignItems: "center", padding: "8px 12px", background: copied ? "var(--mint)" : "var(--gold)", fontFamily: "var(--font-lilita)", fontSize: 15, borderRight: "3px solid var(--ink)" }}>{copied ? "COPIED" : "CA"}</span>
+      <span style={{ display: "flex", alignItems: "center", padding: "8px 12px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontWeight: 700, fontSize: 12, wordBreak: "break-all", lineHeight: 1.45 }}>{CA}</span>
     </button>
   );
 }

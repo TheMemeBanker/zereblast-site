@@ -13,7 +13,11 @@ export const KEY_XP = "zb.xp";
 export const KEY_RUNS = "zb.runs";
 export const KEY_TOTALS = "zb.totals";
 export const KEY_MISSIONS = "zb.missions";
+export const KEY_EQUIP = "zb.equip";
+export const KEY_DROP = "zb.drop";
 export const SCORE_EVENT = "zereblast:score";
+export const DROP_EVENT = "zereblast:drop";
+export const EQUIP_EVENT = "zereblast:equip";
 
 export type Run = { d: string; score: number; wave: number; coins: number; bosses: number };
 type Totals = { coins: number; bosses: number; bestWave: number; missionDays: number };
@@ -37,6 +41,10 @@ type ProgressCore = {
 };
 
 export type Progress = ProgressCore & {
+  equip: Equip;
+  dropDay: string;
+  dropXp: number;
+  dropReady: boolean;
   level: number;
   rank: string;
   nextRank: string | null;
@@ -54,6 +62,7 @@ export type RunResult = {
   missionsDone: string[];
   missionDay: boolean;
   levelUp: number | null;
+  levelFrom: number;
   badgesUnlocked: string[];
 };
 
@@ -202,8 +211,13 @@ function decorate(c: ProgressCore): Progress {
     const [cur, goal] = m.progress(c.runsToday);
     return { ...m, done: doneToday.includes(m.id) || m.test(c.runsToday), cur, goal };
   });
+  const drop = readJSON<{ day: string; xp: number }>(KEY_DROP, { day: "", xp: 0 });
   return {
     ...c,
+    equip: readEquip(level),
+    dropDay: drop.day,
+    dropXp: drop.day === c.today ? drop.xp : 0,
+    dropReady: drop.day !== c.today,
     level,
     rank,
     nextRank,
@@ -269,11 +283,115 @@ export function recordRun(run: { score: number; wave: number; coins: number; bos
   const progress = readProgress();
   const levelUp = progress.level > before.level ? progress.level : null;
   const badgesUnlocked = progress.badges.filter((b) => b.unlocked && !before.badges.find((o) => o.id === b.id)?.unlocked).map((b) => b.name);
-  const result: RunResult = { progress, isBest, xpGained: xp - before.xp, missionsDone, missionDay, levelUp, badgesUnlocked };
+  const result: RunResult = { progress, isBest, xpGained: xp - before.xp, missionsDone, missionDay, levelUp, levelFrom: before.level, badgesUnlocked };
   try {
     window.dispatchEvent(new CustomEvent(SCORE_EVENT, { detail: result }));
   } catch {
     /* ignore */
   }
   return result;
+}
+
+/* ---------------------------------------------------- the BLAST PASS
+ * Season tiers unlock by level (levels come from XP, XP from play). Every
+ * reward is cosmetic and lives in this browser: blaster colours the game
+ * really uses, titles and card frames the player card really shows.
+ */
+
+export type RewardKind = "blaster" | "title" | "frame";
+export type Reward = { id: string; kind: RewardKind; name: string; level: number; color?: string };
+
+export const DEFAULT_BLASTER: Reward = { id: "b-white", kind: "blaster", name: "STOCK WHITE", level: 1, color: "#ffffff" };
+export const DEFAULT_FRAME: Reward = { id: "f-basic", kind: "frame", name: "BASIC", level: 1 };
+
+export const PASS: Reward[] = [
+  { id: "b-mint", kind: "blaster", name: "MINT BLASTER", level: 2, color: "#2ee6a8" },
+  { id: "t-sweeper", kind: "title", name: "GLITCH SWEEPER", level: 3 },
+  { id: "b-pink", kind: "blaster", name: "HOT PINK BLASTER", level: 4, color: "#ff3d7f" },
+  { id: "t-magnet", kind: "title", name: "COIN MAGNET", level: 5 },
+  { id: "b-sky", kind: "blaster", name: "SKY BLASTER", level: 6, color: "#38b6ff" },
+  { id: "f-silver", kind: "frame", name: "SILVER FRAME", level: 7 },
+  { id: "t-rider", kind: "title", name: "WAVE RIDER", level: 8 },
+  { id: "b-gold", kind: "blaster", name: "SOLAR GOLD BLASTER", level: 9, color: "#ffc93c" },
+  { id: "f-gold", kind: "frame", name: "GOLD FRAME", level: 10 },
+  { id: "t-slayer", kind: "title", name: "ENTITY SLAYER", level: 11 },
+  { id: "b-entity", kind: "blaster", name: "ENTITY BLASTER", level: 12, color: "#8ccc68" },
+  { id: "f-holo", kind: "frame", name: "HOLO FRAME", level: 13 },
+  { id: "t-royal", kind: "title", name: "ARCADE ROYALTY", level: 14 },
+  { id: "f-cosmic", kind: "frame", name: "COSMIC FRAME", level: 15 },
+  { id: "b-prism", kind: "blaster", name: "PRISM BLASTER", level: 16, color: "prism" },
+];
+export const PASS_MAX = PASS[PASS.length - 1].level;
+
+export type Equip = { blaster: string; title: string | null; frame: string };
+
+export function rewardById(id: string | null | undefined): Reward | null {
+  if (!id) return null;
+  if (id === DEFAULT_BLASTER.id) return DEFAULT_BLASTER;
+  if (id === DEFAULT_FRAME.id) return DEFAULT_FRAME;
+  return PASS.find((r) => r.id === id) ?? null;
+}
+
+/** Equipped cosmetics, with anything not yet unlocked falling back to stock. */
+function readEquip(level: number): Equip {
+  const e = readJSON<Partial<Equip>>(KEY_EQUIP, {});
+  const ok = (id: string | null | undefined, kind: RewardKind) => {
+    const r = rewardById(id);
+    return r && r.kind === kind && r.level <= level ? r.id : null;
+  };
+  return {
+    blaster: ok(e.blaster, "blaster") ?? DEFAULT_BLASTER.id,
+    title: ok(e.title, "title"),
+    frame: ok(e.frame, "frame") ?? DEFAULT_FRAME.id,
+  };
+}
+
+export function equip(kind: RewardKind, id: string | null) {
+  const level = readProgress().level;
+  const cur = readEquip(level);
+  const r = rewardById(id);
+  if (id !== null && (!r || r.kind !== kind || r.level > level)) return;
+  const next: Equip = { ...cur, [kind]: id ?? (kind === "blaster" ? DEFAULT_BLASTER.id : kind === "frame" ? DEFAULT_FRAME.id : null) };
+  writeJSON(KEY_EQUIP, next);
+  try {
+    window.dispatchEvent(new CustomEvent(EQUIP_EVENT));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** The colour the game paints your shots with ("prism" cycles). */
+export function blasterColor(): string {
+  const r = rewardById(readProgress().equip.blaster);
+  return r?.color ?? "#ffffff";
+}
+
+/* ------------------------------------------------------ the DAILY DROP
+ * One chest per UTC day. Opening it adds bonus XP (150-450, 1 in 20 is a
+ * 1,000 XP jackpot). It does not count as a day played: the streak is runs only.
+ */
+
+export type DropResult = { xp: number; jackpot: boolean; levelUp: number | null; levelFrom: number; progress: Progress };
+
+export function openDailyDrop(): DropResult | null {
+  const before = readProgress();
+  if (!before.dropReady) return null;
+  const jackpot = Math.random() < 0.05;
+  const xpGain = jackpot ? 1000 : 150 + 50 * Math.floor(Math.random() * 7);
+  writeJSON(KEY_DROP, { day: before.today, xp: xpGain });
+  writeJSON(KEY_XP, before.xp + xpGain);
+  const progress = readProgress();
+  const levelUp = progress.level > before.level ? progress.level : null;
+  const result: DropResult = { xp: xpGain, jackpot, levelUp, levelFrom: before.level, progress };
+  try {
+    window.dispatchEvent(new CustomEvent(DROP_EVENT, { detail: result }));
+  } catch {
+    /* ignore */
+  }
+  return result;
+}
+
+/** Pass rewards unlocked by moving from one level to another. */
+export function unlockedBetween(from: number, to: number): Reward[] {
+  return PASS.filter((r) => r.level > from && r.level <= to);
 }
