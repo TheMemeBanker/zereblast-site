@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Arrow } from "./Brand";
 
 /**
  * $ZEREBRO rewards reserve. The balance is fetched LIVE from the chain on every
@@ -21,6 +22,7 @@ function fmt(n: number): string {
 
 export default function RewardsReserve() {
   const [balance, setBalance] = useState<number | null>(null);
+  const [state, setState] = useState<"loading" | "live" | "offline">("loading");
 
   useEffect(() => {
     let cancelled = false;
@@ -38,12 +40,14 @@ export default function RewardsReserve() {
           const amt = data?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmount;
           if (typeof amt === "number" && !cancelled) {
             setBalance(amt);
+            setState("live");
             return;
           }
         } catch {
           /* next RPC; the panel still renders with the verify link */
         }
       }
+      if (!cancelled) setState("offline");
     })();
     return () => {
       cancelled = true;
@@ -51,26 +55,34 @@ export default function RewardsReserve() {
   }, []);
 
   return (
-    <div className="card" style={{ position: "relative", overflow: "hidden", padding: "clamp(20px, 3vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 24, alignItems: "center", background: "linear-gradient(135deg, #fff, #f1eaff)" }}>
-      <div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-          <span className="chip chip-mint">
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ink)", display: "inline-block" }} aria-hidden="true" /> LIVE ON-CHAIN
+    <div className="panel" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", alignItems: "stretch" }}>
+      <div style={{ padding: "clamp(22px, 3vw, 34px)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <span className="tag tag-jet">
+            {state === "live" ? <span className="live" style={{ width: 7, height: 7 }} /> : null} {state === "live" ? "LIVE ON-CHAIN" : state === "loading" ? "READING THE CHAIN…" : "RPC UNREACHABLE · VERIFY BELOW"}
           </span>
-          <span className="chip">READ ON EVERY PAGE LOAD</span>
+          <span className="tag tag-ghost">READ ON EVERY PAGE LOAD</span>
         </div>
-        <div className="sticker" style={{ fontSize: "clamp(40px, 6.4vw, 76px)", marginTop: 16, ["--fill" as string]: "var(--grape-hi)" }}>
-          {balance !== null ? `${fmt(balance)} $ZEREBRO` : "VERIFY ON-CHAIN"}
+        <div className="mono" style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", color: "var(--muted)", marginTop: 22 }}>RESERVE BALANCE</div>
+        <div className="display" style={{ fontSize: "clamp(56px, 8vw, 104px)", marginTop: 6 }}>
+          {balance !== null ? (
+            <>
+              {fmt(balance)} <span className="hl">$ZEREBRO</span>
+            </>
+          ) : (
+            <span style={{ color: "var(--line-2)" }}>— $ZEREBRO</span>
+          )}
         </div>
-        <p style={{ margin: "14px 0 0", lineHeight: 1.55, color: "var(--ink-2)", maxWidth: 540 }}>
+        <p style={{ margin: "16px 0 0", lineHeight: 1.55, color: "var(--ink-2)", maxWidth: 560 }}>
           Set aside for holders and daily players, claimed on-chain at game launch. The number above is read straight from the wallet every time this page loads. It is a plan, not a guarantee.
         </p>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
-        <a className="btn btn-grape" href={`https://solscan.io/account/${RESERVE_WALLET}`} target="_blank" rel="noopener noreferrer">
-          VERIFY ON SOLSCAN
+      <div style={{ padding: "clamp(22px, 3vw, 34px)", background: "var(--jet)", color: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
+        <div className="eyebrow">RESERVE WALLET</div>
+        <div className="mono" style={{ fontWeight: 700, fontSize: 13, wordBreak: "break-all", lineHeight: 1.6, color: "rgba(255,255,255,.85)" }}>{RESERVE_WALLET}</div>
+        <a className="btn btn-volt" href={`https://solscan.io/account/${RESERVE_WALLET}`} target="_blank" rel="noopener noreferrer" style={{ alignSelf: "flex-start" }}>
+          VERIFY ON SOLSCAN <Arrow />
         </a>
-        <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontWeight: 700, fontSize: 12, color: "var(--muted)", wordBreak: "break-all" }}>{RESERVE_WALLET}</div>
       </div>
     </div>
   );

@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><polygon points="32.00,2.00 37.56,7.63 45.02,4.97 47.59,12.45 55.45,13.30 54.52,21.15 61.25,25.32 57.00,32.00 61.25,38.68 54.52,42.85 55.45,50.70 47.59,51.55 45.02,59.03 37.56,56.37 32.00,62.00 26.44,56.37 18.98,59.03 16.41,51.55 8.55,50.70 9.48,42.85 2.75,38.68 7.00,32.00 2.75,25.32 9.48,21.15 8.55,13.30 16.41,12.45 18.98,4.97 26.44,7.63" fill="#ffc93c" stroke="#1b0b3a" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="19" fill="#5b2bd9" stroke="#1b0b3a" stroke-width="3"/><path d="M22 22 h20 v5 L30 38 h12 v5 H22 v-5 l12 -11 H22 z" fill="#fff" stroke="#1b0b3a" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 24 a17 17 0 0 1 9 -9" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#0a0a0b"/>
+  <path d="M14 6 H60 L50 58 H4 Z" fill="#c8ff00" stroke="#0a0a0b" stroke-width="3"/>
+  <path d="M20 15 H47 L45.6 22 L28.5 42 H42 L40.6 49 H13.5 L15 42 L32 22 H18.6 Z" fill="#0a0a0b"/>
+  <path d="M12.5 31.5 H52" stroke="#c8ff00" stroke-width="3"/>
+  <circle cx="51.5" cy="14.5" r="3.2" fill="#0a0a0b"/>
+</svg>

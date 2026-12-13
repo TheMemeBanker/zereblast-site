@@ -180,7 +180,7 @@ export const BADGES: Badge[] = [
   { id: "coins", name: "HOARD", desc: "Collect 50 Z coins all-time", icon: "coin", test: (p) => p.totals.coins >= 50 },
   { id: "streak3", name: "THREE DAYS", desc: "Play three days in a row", icon: "streak", test: (p) => p.streak >= 3 },
   { id: "streak7", name: "ONE WEEK", desc: "Play seven days in a row", icon: "streak", test: (p) => p.streak >= 7 },
-  { id: "mission", name: "QUEST DAY", desc: "Clear all three quests in a day", icon: "mission", test: (p) => p.totals.missionDays >= 1 },
+  { id: "mission", name: "CONTRACT DAY", desc: "Close all three contracts in a day", icon: "mission", test: (p) => p.totals.missionDays >= 1 },
   { id: "combo", name: "COMBO KING", desc: "Chain a 30-kill combo", icon: "combo", test: (p) => p.totals.bestCombo >= 30 },
 ];
 
@@ -295,8 +295,8 @@ export function recordRun(run: { score: number; wave: number; coins: number; bos
   return result;
 }
 
-/* ---------------------------------------------------- the BLAST PASS
- * Season tiers unlock by level (levels come from XP, XP from play). Every
+/* ------------------------------------------------------- THE LADDER
+ * Season 01 tiers (the old Blast Pass; ids unchanged) unlock by level (levels come from XP, XP from play). Every
  * reward is cosmetic and lives in this browser: blaster colours the game
  * really uses, titles and card frames the player card really shows.
  */
@@ -308,19 +308,19 @@ export const DEFAULT_BLASTER: Reward = { id: "b-white", kind: "blaster", name: "
 export const DEFAULT_FRAME: Reward = { id: "f-basic", kind: "frame", name: "BASIC", level: 1 };
 
 export const PASS: Reward[] = [
-  { id: "b-mint", kind: "blaster", name: "MINT BLASTER", level: 2, color: "#2ee6a8" },
+  { id: "b-mint", kind: "blaster", name: "VOLT BLASTER", level: 2, color: "#c8ff00" },
   { id: "t-sweeper", kind: "title", name: "GLITCH SWEEPER", level: 3 },
-  { id: "b-pink", kind: "blaster", name: "HOT PINK BLASTER", level: 4, color: "#ff3d7f" },
+  { id: "b-pink", kind: "blaster", name: "SIGNAL BLASTER", level: 4, color: "#ff3b2f" },
   { id: "t-magnet", kind: "title", name: "COIN MAGNET", level: 5 },
-  { id: "b-sky", kind: "blaster", name: "SKY BLASTER", level: 6, color: "#38b6ff" },
+  { id: "b-sky", kind: "blaster", name: "ICE BLASTER", level: 6, color: "#3ec7ff" },
   { id: "f-silver", kind: "frame", name: "SILVER FRAME", level: 7 },
   { id: "t-rider", kind: "title", name: "WAVE RIDER", level: 8 },
-  { id: "b-gold", kind: "blaster", name: "SOLAR GOLD BLASTER", level: 9, color: "#ffc93c" },
+  { id: "b-gold", kind: "blaster", name: "AMBER BLASTER", level: 9, color: "#ffb000" },
   { id: "f-gold", kind: "frame", name: "GOLD FRAME", level: 10 },
   { id: "t-slayer", kind: "title", name: "ENTITY SLAYER", level: 11 },
   { id: "b-entity", kind: "blaster", name: "ENTITY BLASTER", level: 12, color: "#8ccc68" },
   { id: "f-holo", kind: "frame", name: "HOLO FRAME", level: 13 },
-  { id: "t-royal", kind: "title", name: "ARCADE ROYALTY", level: 14 },
+  { id: "t-royal", kind: "title", name: "LEAGUE MVP", level: 14 },
   { id: "f-cosmic", kind: "frame", name: "COSMIC FRAME", level: 15 },
   { id: "b-prism", kind: "blaster", name: "PRISM BLASTER", level: 16, color: "prism" },
 ];
@@ -369,8 +369,8 @@ export function blasterColor(): string {
   return r?.color ?? "#ffffff";
 }
 
-/* ------------------------------------------------------ the DAILY DROP
- * One chest per UTC day. Opening it adds bonus XP (150-450, 1 in 20 is a
+/* ----------------------------------------------- the DAILY SUPPLY DROP
+ * One crate per UTC day. Opening it adds bonus XP (150-450, 1 in 20 is a
  * 1,000 XP jackpot). It does not count as a day played: the streak is runs only.
  */
 
