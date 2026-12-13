@@ -1,8 +1,8 @@
 /**
  * ZEREBLAST brand v5 — BLAST LEAGUE.
  *
- * Mark: a volt number plate, slanted like a race number, with a jet Z cut
- * by a speed notch and a reticle dot. Reads at 16 px.
+ * Mark: the emblem. A chamfered jet badge with a volt reticle ring and a
+ * lightning-bolt Z. Reads at 16 px.
  * Wordmark: condensed caps, slanted; ZERE in ink and BLAST knocked out of a
  * volt plate. `tone="dark"` flips the ink to white for jet backgrounds.
  * Small icons used across the site (bolt, coin, flame, star, lock, check,
@@ -11,19 +11,20 @@
 
 const JET = "var(--jet)";
 
-/** The plate: a parallelogram leaning forward, one corner chamfered. */
-const PLATE = "M14 6 H60 L50 58 H4 Z";
+/* The emblem: a chamfered jet badge, a volt reticle ring with four ticks,
+   and a Z whose diagonal is a lightning bolt. Built on a 64 grid. */
+const BADGE = "18,2 46,2 62,18 62,46 46,62 18,62 2,46 2,18";
+const RING = "21,8.5 43,8.5 55.5,21 55.5,43 43,55.5 21,55.5 8.5,43 8.5,21";
+export const BOLT_Z = "M18 17 H46 V24 L36 30 H43 L28 41 H46 V47 H18 V40 L28 34 H21 L36 24 H18 Z";
 
 export function Mark({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <path d={PLATE} fill="var(--volt)" stroke={JET} strokeWidth={3} strokeLinejoin="miter" />
-      {/* Z: top bar, diagonal, bottom bar, sheared to match the plate */}
-      <path d="M20 15 H47 L45.6 22 L28.5 42 H42 L40.6 49 H13.5 L15 42 L32 22 H18.6 Z" fill={JET} />
-      {/* speed notch through the diagonal */}
-      <path d="M12.5 31.5 H52" stroke="var(--volt)" strokeWidth={3} />
-      {/* reticle dot */}
-      <circle cx={51.5} cy={14.5} r={3.2} fill={JET} />
+      <polygon points={BADGE} fill={JET} />
+      <polygon points={RING} fill="none" stroke="var(--volt)" strokeWidth={2.5} strokeLinejoin="miter" />
+      {/* reticle ticks through the ring */}
+      <path d="M32 4 V12 M32 52 V60 M4 32 H12 M52 32 H60" stroke="var(--volt)" strokeWidth={2.5} />
+      <path d={BOLT_Z} fill="var(--volt)" transform="translate(32 32) skewX(-9) translate(-32 -32)" />
     </svg>
   );
 }
