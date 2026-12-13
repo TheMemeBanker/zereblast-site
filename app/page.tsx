@@ -16,12 +16,12 @@ import { useProgress } from "@/components/useProgress";
 import { rewardById } from "@/lib/progress";
 
 const NAV = [
+  ["#vault", "VAULT"],
   ["#matchday", "MATCH DAY"],
   ["#ladder", "LADDER"],
   ["#card", "PRO CARD"],
   ["#honors", "HONORS"],
   ["#playbook", "PLAYBOOK"],
-  ["#vault", "VAULT"],
 ] as const;
 
 function SecHead({ n, title, lede, right }: { n: string; title: string; lede?: string; right?: React.ReactNode }) {
@@ -226,10 +226,18 @@ export default function Home() {
         </section>
       )}
 
-      {/* ------------------------------------------------ match day: drop + contracts */}
-      <section className="section" id="matchday">
+      {/* -------------------------------------------------------------- vault */}
+      <section className="section" id="vault">
         <div className="wrap">
-          <SecHead n="01" title="MATCH DAY" lede="A free supply drop and three fresh contracts every day. Everything resets at 00:00 UTC." />
+          <SecHead n="01" title="THE VAULT" lede="The $ZEREBRO rewards reserve, read live from the chain." />
+          <RewardsReserve />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ match day: drop + contracts */}
+      <section className="section section-paper" id="matchday">
+        <div className="wrap">
+          <SecHead n="02" title="MATCH DAY" lede="A free supply drop and three fresh contracts every day. Everything resets at 00:00 UTC." />
           <div id="drop" style={{ scrollMarginTop: 100 }}>
             <DailyDrop />
           </div>
@@ -242,7 +250,7 @@ export default function Home() {
       {/* ------------------------------------------------------------- ladder */}
       <section className="section section-jet" id="ladder">
         <div className="wrap">
-          <SecHead n="02" title="THE LADDER" lede="Fifteen rungs for Season 01. Every level you hit unlocks something: blaster colours the game really uses, titles and card frames. No purchases, ever." />
+          <SecHead n="03" title="THE LADDER" lede="Fifteen rungs for Season 01. Every level you hit unlocks something: blaster colours the game really uses, titles and card frames. No purchases, ever." />
           <BlastPass />
         </div>
       </section>
@@ -250,7 +258,7 @@ export default function Home() {
       {/* ------------------------------------------------------ pro card + loadout */}
       <section className="section" id="card">
         <div className="wrap">
-          <SecHead n="03" title="PRO CARD" lede="Your collectible player card and loadout. They live in this browser and nowhere else." />
+          <SecHead n="04" title="PRO CARD" lede="Your collectible player card and loadout. They live in this browser and nowhere else." />
           <PlayerCard onPlay={start} />
         </div>
       </section>
@@ -258,7 +266,7 @@ export default function Home() {
       {/* ------------------------------------------------------------- honors */}
       <section className="section section-paper" id="honors">
         <div className="wrap">
-          <SecHead n="04" title="HONORS" lede="Thirteen honors. Earned in the game, never bought." />
+          <SecHead n="05" title="HONORS" lede="Thirteen honors. Earned in the game, never bought." />
           <TrophyCase />
         </div>
       </section>
@@ -266,16 +274,8 @@ export default function Home() {
       {/* ----------------------------------------------------------- playbook */}
       <section className="section" id="playbook">
         <div className="wrap">
-          <SecHead n="05" title="PLAYBOOK" lede="Everything you need for your first run, and everything that's trying to end it." />
+          <SecHead n="06" title="PLAYBOOK" lede="Everything you need for your first run, and everything that's trying to end it." />
           <HowToPlay />
-        </div>
-      </section>
-
-      {/* -------------------------------------------------------------- vault */}
-      <section className="section section-paper" id="vault">
-        <div className="wrap">
-          <SecHead n="06" title="THE VAULT" lede="The $ZEREBRO rewards reserve, read live from the chain." />
-          <RewardsReserve />
         </div>
       </section>
 
