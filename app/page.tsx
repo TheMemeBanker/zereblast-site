@@ -5,6 +5,7 @@ import { Steps } from "@/components/Manual";
 import { SectionHead } from "@/components/PageHero";
 import RewardsReserve from "@/components/RewardsReserve";
 import TokenPanel from "@/components/TokenPanel";
+import ZerebroBuy from "@/components/ZerebroBuy";
 import { CA } from "@/components/ca";
 import { SECTORS } from "@/lib/site";
 
@@ -31,6 +32,9 @@ export default function Home() {
             </div>
           )}
           <RewardsReserve />
+          <div style={{ marginTop: 16 }}>
+            <ZerebroBuy />
+          </div>
         </div>
       </section>
 

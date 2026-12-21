@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Arrow, Bolt, Mark, Wordmark } from "./Brand";
 import { Countdown, LevelChip } from "./Progression";
 import { usePlay } from "./Play";
-import { CA, PUMP_URL } from "./ca";
+import { CA, PUMP_URL, ZEREBRO_BUY_URL } from "./ca";
 import { isActive, SEASON, SECTORS } from "@/lib/site";
 
 /** UTC date, client-only so SSR and first paint agree. */
@@ -182,6 +182,7 @@ export function Footer() {
           <div>
             <h4>ELSEWHERE</h4>
             <ul>
+              <li><a href={ZEREBRO_BUY_URL} target="_blank" rel="noopener noreferrer">Buy $ZEREBRO ↗</a></li>
               <li><a href="https://x.com/0xzerebro" target="_blank" rel="noopener noreferrer">@0xzerebro ↗</a></li>
               <li><a href="https://zerebro.org/" target="_blank" rel="noopener noreferrer">zerebro.org ↗</a></li>
             </ul>

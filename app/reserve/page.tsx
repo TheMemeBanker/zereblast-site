@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageHero, { SectionHead } from "@/components/PageHero";
 import RewardsReserve from "@/components/RewardsReserve";
 import TokenPanel from "@/components/TokenPanel";
+import ZerebroBuy from "@/components/ZerebroBuy";
 import { CA } from "@/components/ca";
 
 export const metadata: Metadata = {
@@ -34,10 +35,16 @@ export default function ReservePage() {
           </div>
         </div>
       </section>
+      <section className="zone zone-2">
+        <div className="wrap">
+          <SectionHead n="B" k="BUY $ZEREBRO" title={<>GET <span className="cool-text">$ZEREBRO</span></>} lede="The token the reserve holds, one swap away on Jupiter." />
+          <ZerebroBuy />
+        </div>
+      </section>
       {CA && (
-        <section className="zone zone-2">
+        <section className="zone">
           <div className="wrap">
-            <SectionHead n="B" k="THE TOKEN" title={<>$ZERE<span className="heat-text">BLAST</span></>} lede="Copy the contract address from this card only." />
+            <SectionHead n="C" k="THE TOKEN" title={<>$ZERE<span className="heat-text">BLAST</span></>} lede="Copy the contract address from this card only." />
             <TokenPanel />
           </div>
         </section>
