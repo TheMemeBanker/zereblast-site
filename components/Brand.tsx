@@ -1,50 +1,122 @@
+"use client";
+
+import { useId } from "react";
+
 /**
- * ZEREBLAST brand v5 — BLAST LEAGUE.
+ * ZEREBLAST brand v6 — IGNITION.
  *
- * Mark: the emblem. A chamfered jet badge with a volt reticle ring and a
- * lightning-bolt Z. Reads at 16 px.
- * Wordmark: condensed caps, slanted; ZERE in ink and BLAST knocked out of a
- * volt plate. `tone="dark"` flips the ink to white for jet backgrounds.
- * Small icons used across the site (bolt, coin, flame, star, lock, check,
- * the supply crate). Flat fills, jet strokes, no gradients.
+ * Mark: the Core. A pointy-top char hexagon, a heat-gradient inner ring and a
+ * heavy Z whose diagonal is a white-hot shard split by a fracture line. Reads
+ * at 16 px (ring + Z), holds at 512 px.
+ * Emblem: the Core inside a shockwave (two rings + twelve blast rays), for the
+ * hero, the token card and the OG card.
+ * Wordmark: Unbounded Black caps. ZERE in bone (or char on light grounds),
+ * BLAST in the heat gradient, a hot underline slug on the right.
+ *
+ * Palette: char #0C0807 · bone #F3EADC · magma #FF3B0F · flare #FF8A1F ·
+ * solar #FFD84A · coolant #2EE6D6. Heat = magma → flare → solar.
  */
 
-const JET = "var(--jet)";
+export const HEAT = ["#FF3B0F", "#FF8A1F", "#FFD84A"] as const;
+export const CHAR = "#0C0807";
+export const BONE = "#F3EADC";
 
-/* The emblem: a chamfered jet badge, a volt reticle ring with four ticks,
-   and a Z whose diagonal is a lightning bolt. Built on a 64 grid. */
-const BADGE = "18,2 46,2 62,18 62,46 46,62 18,62 2,46 2,18";
-const RING = "21,8.5 43,8.5 55.5,21 55.5,43 43,55.5 21,55.5 8.5,43 8.5,21";
-export const BOLT_Z = "M18 17 H46 V24 L36 30 H43 L28 41 H46 V47 H18 V40 L28 34 H21 L36 24 H18 Z";
+/* 64-grid geometry, shared by the Mark, the Emblem, icon.svg and the OG card */
+export const HEX_OUTER = "32,1.5 58.4,16.75 58.4,47.25 32,62.5 5.6,47.25 5.6,16.75";
+export const HEX_RING = "32,8 52.8,20 52.8,44 32,56 11.2,44 11.2,20";
+export const Z_TOP = "M19 19 H45 V25 H19 Z";
+export const Z_BOT = "M19 39 H45 V45 H19 Z";
+export const Z_DIAG = "M36 25 H45 L28 39 H19 Z";
+export const Z_CUT = "M28.6 26.4 L35.4 37.6";
 
-export function Mark({ size = 40, className }: { size?: number; className?: string }) {
+function HeatDefs({ id }: { id: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <polygon points={BADGE} fill={JET} />
-      <polygon points={RING} fill="none" stroke="var(--volt)" strokeWidth={2.5} strokeLinejoin="miter" />
-      {/* reticle ticks through the ring */}
-      <path d="M32 4 V12 M32 52 V60 M4 32 H12 M52 32 H60" stroke="var(--volt)" strokeWidth={2.5} />
-      <path d={BOLT_Z} fill="var(--volt)" transform="translate(32 32) skewX(-9) translate(-32 -32)" />
+    <defs>
+      <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor={HEAT[2]} />
+        <stop offset=".45" stopColor={HEAT[1]} />
+        <stop offset="1" stopColor={HEAT[0]} />
+      </linearGradient>
+      <linearGradient id={`${id}-shard`} x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#FFF3C2" />
+        <stop offset=".3" stopColor={HEAT[2]} />
+        <stop offset=".7" stopColor={HEAT[1]} />
+        <stop offset="1" stopColor={HEAT[0]} />
+      </linearGradient>
+    </defs>
+  );
+}
+
+/** The Core. `tone="light"` keeps the char plate but adds a bone keyline for light grounds. */
+export function Mark({ size = 40, className, tone = "dark", title }: { size?: number; className?: string; tone?: "dark" | "light"; title?: string }) {
+  const id = "zbm" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+      <HeatDefs id={id} />
+      <polygon points={HEX_OUTER} fill={CHAR} stroke={tone === "light" ? CHAR : "none"} strokeWidth={tone === "light" ? 1 : 0} />
+      <polygon points={HEX_RING} fill="none" stroke={`url(#${id}-ring)`} strokeWidth={3} strokeLinejoin="miter" />
+      <path d={Z_TOP} fill={BONE} />
+      <path d={Z_BOT} fill={BONE} />
+      <path d={Z_DIAG} fill={`url(#${id}-shard)`} />
+      <path d={Z_CUT} stroke={CHAR} strokeWidth={1.8} strokeLinecap="butt" />
     </svg>
   );
 }
 
-export function Wordmark({ size = 28, tone = "light", className, style }: { size?: number; tone?: "light" | "dark"; className?: string; style?: React.CSSProperties }) {
-  const ink = tone === "dark" ? "#fff" : "var(--jet)";
+/** The Core inside its shockwave: rings + twelve rays. Decorative. */
+export function Emblem({ size = 320, className, spin = false }: { size?: number; className?: string; spin?: boolean }) {
+  const id = "zbe" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
   return (
-    <span className={className} style={{ display: "inline-flex", alignItems: "center", fontSize: size, lineHeight: 1, whiteSpace: "nowrap", transform: "skewX(-8deg)", ...style }} aria-label="ZEREBLAST" role="img">
-      <span className="display" style={{ color: ink, lineHeight: 0.9, letterSpacing: "0.01em" }} aria-hidden="true">ZERE</span>
-      <span className="display" style={{ background: "var(--volt)", color: "var(--jet)", padding: "0.06em 0.12em 0.04em", marginLeft: "0.06em", lineHeight: 0.9, letterSpacing: "0.01em", boxShadow: tone === "dark" ? "none" : "inset 0 0 0 0.045em var(--jet)" }} aria-hidden="true">
-        BLAST
-      </span>
+    <svg width={size} height={size} viewBox="-48 -48 160 160" className={className} aria-hidden="true" style={{ overflow: "visible" }}>
+      <HeatDefs id={id} />
+      <radialGradient id={`${id}-glow`} cx="32" cy="32" r="72" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={HEAT[1]} stopOpacity=".55" />
+        <stop offset=".45" stopColor={HEAT[0]} stopOpacity=".18" />
+        <stop offset="1" stopColor={HEAT[0]} stopOpacity="0" />
+      </radialGradient>
+      <circle cx={32} cy={32} r={76} fill={`url(#${id}-glow)`} />
+      <g className={spin ? "emb-spin" : undefined} style={{ transformOrigin: "32px 32px" }}>
+        {rays.map((a, i) => (
+          <path
+            key={a}
+            d={i % 2 ? "M32 -30 L34 -16 L32 -12 L30 -16 Z" : "M32 -40 L35.2 -18 L32 -12 L28.8 -18 Z"}
+            fill={i % 2 ? HEAT[1] : HEAT[2]}
+            opacity={i % 2 ? 0.75 : 1}
+            transform={`rotate(${a} 32 32)`}
+          />
+        ))}
+      </g>
+      <circle cx={32} cy={32} r={42} fill="none" stroke={HEAT[0]} strokeWidth={1.2} strokeDasharray="2 5" opacity={0.85} />
+      <circle cx={32} cy={32} r={37} fill="none" stroke={BONE} strokeWidth={0.6} opacity={0.35} />
+      <polygon points={HEX_OUTER} fill={CHAR} />
+      <polygon points={HEX_RING} fill="none" stroke={`url(#${id}-ring)`} strokeWidth={3} strokeLinejoin="miter" />
+      <path d={Z_TOP} fill={BONE} />
+      <path d={Z_BOT} fill={BONE} />
+      <path d={Z_DIAG} fill={`url(#${id}-shard)`} />
+      <path d={Z_CUT} stroke={CHAR} strokeWidth={1.8} />
+    </svg>
+  );
+}
+
+/** ZERE + BLAST. Unbounded Black; BLAST in heat, a hot slug after it. */
+export function Wordmark({ size = 24, tone = "dark", className, style, slug = true }: { size?: number; tone?: "dark" | "light"; className?: string; style?: React.CSSProperties; slug?: boolean }) {
+  return (
+    <span className={`wordmark ${tone === "light" ? "wm-light" : ""} ${className ?? ""}`} style={{ fontSize: size, ...style }} role="img" aria-label="ZEREBLAST">
+      <span aria-hidden="true">ZERE</span>
+      <span className="heat-text" aria-hidden="true">BLAST</span>
+      {slug && <span className="wm-slug" aria-hidden="true" />}
     </span>
   );
 }
 
-export function Bolt({ size = 18, color = "var(--volt)" }: { size?: number; color?: string }) {
+/* ------------------------------------------------------------- icons
+ * 24-grid, flat heat fills, char keylines so they hold on bone and char. */
+
+export function Bolt({ size = 18, color = HEAT[2] }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14 2 4 14h7l-1 8 10-12h-7z" fill={color} stroke={JET} strokeWidth={1.8} strokeLinejoin="miter" />
+      <path d="M14 1.5 3.5 14H11l-1.5 8.5L20.5 9.5H13z" fill={color} stroke={CHAR} strokeWidth={1.6} strokeLinejoin="miter" />
     </svg>
   );
 }
@@ -52,9 +124,8 @@ export function Bolt({ size = 18, color = "var(--volt)" }: { size?: number; colo
 export function Coin({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx={12} cy={12} r={10} fill="var(--amber)" stroke={JET} strokeWidth={1.8} />
-      <circle cx={12} cy={12} r={6.6} fill="none" stroke={JET} strokeWidth={1} opacity={0.5} />
-      <path d="M9 8.5h6v1.6L11.2 14H15v1.5H9v-1.6l3.8-3.9H9z" fill={JET} />
+      <polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75" fill={HEAT[2]} stroke={CHAR} strokeWidth={1.6} />
+      <path d="M8.5 8h7v1.7l-4.4 4.6h4.4V16h-7v-1.7l4.4-4.6H8.5z" fill={CHAR} />
     </svg>
   );
 }
@@ -62,16 +133,16 @@ export function Coin({ size = 20 }: { size?: number }) {
 export function Flame({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="var(--signal)" stroke={JET} strokeWidth={1.8} strokeLinejoin="round" />
-      <path d="M12 13c1 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1.5-2.5 3-4.5z" fill="var(--amber)" />
+      <path d="M12 1.5c1.2 4 6.5 6.2 6.5 12.3a6.5 6.5 0 0 1-13 0c0-3.1 2-5.2 3.1-6.3.1 2 1 3.2 2.2 3.3-.3-4.2-.6-6.4 1.2-9.3z" fill={HEAT[0]} stroke={CHAR} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d="M12 12.5c1.1 1.6 3.2 2.6 3.2 4.9a3.2 3.2 0 0 1-6.4 0c0-1.7 1.6-2.7 3.2-4.9z" fill={HEAT[2]} />
     </svg>
   );
 }
 
-export function Star({ size = 20, color = "var(--volt)" }: { size?: number; color?: string }) {
+export function Star({ size = 20, color = HEAT[2] }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m12 2 2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z" fill={color} stroke={JET} strokeWidth={1.8} strokeLinejoin="miter" />
+      <path d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4z" fill={color} stroke={CHAR} strokeWidth={1.4} strokeLinejoin="miter" />
     </svg>
   );
 }
@@ -79,18 +150,18 @@ export function Star({ size = 20, color = "var(--volt)" }: { size?: number; colo
 export function Lock({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x={5} y={10.5} width={14} height={11} fill="none" stroke={color} strokeWidth={2} />
-      <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke={color} strokeWidth={2} />
+      <rect x={4.5} y={10.5} width={15} height={11} fill="none" stroke={color} strokeWidth={2} />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke={color} strokeWidth={2} />
       <rect x={11} y={14} width={2} height={4} fill={color} />
     </svg>
   );
 }
 
-export function Check({ size = 18, bg = "var(--volt)" }: { size?: number; bg?: string }) {
+export function Check({ size = 18, bg = HEAT[1] }: { size?: number; bg?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x={2} y={2} width={20} height={20} fill={bg} stroke={JET} strokeWidth={1.8} />
-      <path d="m7 12.5 3.2 3.2L17 8.6" fill="none" stroke={JET} strokeWidth={2.6} strokeLinecap="square" />
+      <polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75" fill={bg} stroke={CHAR} strokeWidth={1.4} />
+      <path d="m7.2 12.4 3.2 3.2 6.4-7" fill="none" stroke={CHAR} strokeWidth={2.6} strokeLinecap="square" />
     </svg>
   );
 }
@@ -98,42 +169,65 @@ export function Check({ size = 18, bg = "var(--volt)" }: { size?: number; bg?: s
 export function Arrow({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" className="arr">
-      <path d="M1 8h11M8 3.5 12.5 8 8 12.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="square" />
+      <path d="M1 8h11.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="square" />
     </svg>
   );
 }
 
-/** Supply crate. `open` swings the lid and lights the beam. */
-export function Crate({ size = 210 }: { size?: number }) {
-  const h = (size * 190) / 210;
+export function Hex({ size = 14, fill = HEAT[1], stroke }: { size?: number; fill?: string; stroke?: string }) {
   return (
-    <svg width={size} height={h} viewBox="0 0 210 190" aria-hidden="true" style={{ overflow: "visible" }}>
-      {/* light beam out of the open crate */}
-      <g className="beam">
-        <path d="M44 92 L4 -40 H206 L166 92 Z" fill="var(--volt)" opacity={0.22} />
-        <path d="M70 92 L52 -40 H158 L140 92 Z" fill="var(--volt)" opacity={0.35} />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}>
+      <polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75" fill={fill} stroke={stroke ?? "none"} strokeWidth={stroke ? 1.6 : 0} />
+    </svg>
+  );
+}
+
+/**
+ * The Heat Cache: a hexagonal reactor capsule. Closed it hums; `.open` on the
+ * parent button lifts the cap and vents the core (see globals.css .cache).
+ */
+export function Cache({ size = 220 }: { size?: number }) {
+  const u = "zbc" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  const h = size;
+  return (
+    <svg width={size} height={h} viewBox="0 0 220 220" aria-hidden="true" style={{ overflow: "visible" }}>
+      <defs>
+        <linearGradient id={`${u}-core`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF3C2" />
+          <stop offset=".35" stopColor={HEAT[2]} />
+          <stop offset=".75" stopColor={HEAT[1]} />
+          <stop offset="1" stopColor={HEAT[0]} />
+        </linearGradient>
+        <linearGradient id={`${u}-steel`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#1a1311" />
+          <stop offset=".5" stopColor="#3a2c26" />
+          <stop offset="1" stopColor="#1a1311" />
+        </linearGradient>
+      </defs>
+      {/* vent plume */}
+      <g className="vent">
+        <path d="M78 86 L40 -50 H180 L142 86 Z" fill={HEAT[1]} opacity={0.16} />
+        <path d="M94 86 L80 -50 H140 L126 86 Z" fill={HEAT[2]} opacity={0.32} />
       </g>
-      {/* body */}
-      <g>
-        <rect x={26} y={92} width={158} height={84} fill="var(--jet-3)" stroke={JET} strokeWidth={3} />
-        <path d="M26 92 L184 176 M184 92 L26 176" stroke="#2f2f36" strokeWidth={8} />
-        <rect x={26} y={92} width={158} height={84} fill="none" stroke={JET} strokeWidth={3} />
-        <rect x={26} y={92} width={20} height={84} fill="#2a2a30" stroke={JET} strokeWidth={3} />
-        <rect x={164} y={92} width={20} height={84} fill="#2a2a30" stroke={JET} strokeWidth={3} />
-        {/* hazard band */}
-        <rect x={46} y={124} width={118} height={20} fill="var(--volt)" stroke={JET} strokeWidth={3} />
-        <path d="M58 124 l-12 20 M78 124 l-12 20 M98 124 l-12 20 M118 124 l-12 20 M138 124 l-12 20 M158 124 l-12 20" stroke={JET} strokeWidth={6} />
-        <rect x={46} y={124} width={118} height={20} fill="none" stroke={JET} strokeWidth={3} />
-        {/* stencil plate */}
-        <rect x={83} y={150} width={44} height={18} fill="var(--jet)" />
-        <text x={105} y={163.5} textAnchor="middle" fontFamily="var(--font-jetbrains), monospace" fontWeight={700} fontSize={11} fill="var(--volt)" letterSpacing="1.5">S01</text>
-      </g>
-      {/* lid */}
-      <g className="lid">
-        <rect x={20} y={70} width={170} height={24} fill="#2a2a30" stroke={JET} strokeWidth={3} />
-        <rect x={20} y={70} width={170} height={7} fill="#3a3a42" />
-        <rect x={20} y={70} width={170} height={24} fill="none" stroke={JET} strokeWidth={3} />
-        <rect x={93} y={76} width={24} height={12} fill="var(--volt)" stroke={JET} strokeWidth={2.5} />
+      {/* base plinth */}
+      <path d="M40 196 H180 L196 212 H24 Z" fill="#1a1311" stroke={CHAR} strokeWidth={3} />
+      {/* body hex */}
+      <polygon points="110,64 172,100 172,172 110,208 48,172 48,100" fill={`url(#${u}-steel)`} stroke={CHAR} strokeWidth={4} />
+      {/* core window */}
+      <polygon points="110,96 142,114 142,158 110,176 78,158 78,114" fill={CHAR} stroke={CHAR} strokeWidth={3} />
+      <polygon className="core" points="110,104 134,118 134,154 110,168 86,154 86,118" fill={`url(#${u}-core)`} />
+      <path d="M96 124 H124 V130 H96 Z M96 142 H124 V148 H96 Z M114 130 H124 L106 142 H96 Z" fill={CHAR} opacity={0.85} />
+      {/* bolts */}
+      {[[62, 112], [158, 112], [62, 160], [158, 160]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={4} fill="#4a3a33" stroke={CHAR} strokeWidth={2} />
+      ))}
+      {/* hazard band */}
+      <path d="M48 176 L110 212 L172 176 V184 L110 220 L48 184 Z" fill={HEAT[1]} stroke={CHAR} strokeWidth={2.5} opacity={0.95} />
+      {/* cap */}
+      <g className="cap">
+        <polygon points="110,40 166,72 110,104 54,72" fill="#2c211d" stroke={CHAR} strokeWidth={4} />
+        <polygon points="110,52 146,72 110,92 74,72" fill="#3d2f29" stroke={CHAR} strokeWidth={2} />
+        <rect x={100} y={64} width={20} height={16} fill={HEAT[0]} stroke={CHAR} strokeWidth={2.5} />
       </g>
     </svg>
   );

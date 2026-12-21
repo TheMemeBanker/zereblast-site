@@ -55,34 +55,36 @@ export default function RewardsReserve() {
   }, []);
 
   return (
-    <div className="panel" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", alignItems: "stretch" }}>
-      <div style={{ padding: "clamp(22px, 3vw, 34px)" }}>
+    <div className="plate split" style={{ overflow: "hidden" }}>
+      <div className="pad" style={{ position: "relative" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          <span className="tag tag-jet">
-            {state === "live" ? <span className="live" style={{ width: 7, height: 7 }} /> : null} {state === "live" ? "LIVE ON-CHAIN" : state === "loading" ? "READING THE CHAIN…" : "RPC UNREACHABLE · VERIFY BELOW"}
+          <span className={`tag ${state === "live" ? "tag-cool" : "tag-ghost"}`}>
+            {state === "live" ? <span className="live cool" style={{ width: 7, height: 7, background: "var(--char)" }} /> : null} {state === "live" ? "LIVE ON-CHAIN" : state === "loading" ? "READING THE CHAIN…" : "RPC UNREACHABLE · VERIFY BELOW"}
           </span>
           <span className="tag tag-ghost">READ ON EVERY PAGE LOAD</span>
         </div>
-        <div className="mono" style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".16em", color: "var(--muted)", marginTop: 22 }}>RESERVE BALANCE</div>
-        <div className="display" style={{ fontSize: "clamp(56px, 8vw, 104px)", marginTop: 6 }}>
+        <div className="k-label" style={{ marginTop: 26 }}>RESERVE BALANCE</div>
+        <div className="display" style={{ fontSize: "clamp(52px, 8vw, 112px)", marginTop: 10, letterSpacing: "-0.04em" }}>
           {balance !== null ? (
             <>
-              {fmt(balance)} <span className="hl">$ZEREBRO</span>
+              <span className="heat-text">{fmt(balance)}</span>
             </>
           ) : (
-            <span style={{ color: "var(--line-2)" }}>— $ZEREBRO</span>
+            <span style={{ color: "var(--line-2)" }}>—</span>
           )}
         </div>
-        <p style={{ margin: "16px 0 0", lineHeight: 1.55, color: "var(--ink-2)", maxWidth: 560 }}>
-          Set aside for holders and daily players, claimed on-chain at game launch. The number above is read straight from the wallet every time this page loads. It is a plan, not a guarantee.
+        <div className="display display-8" style={{ fontSize: "clamp(18px, 2.2vw, 26px)", marginTop: 6 }}>$ZEREBRO</div>
+        <p style={{ margin: "18px 0 0", lineHeight: 1.6, color: "var(--fg-2)", maxWidth: 560 }}>
+          Set aside for holders and daily players, to be claimed on-chain at game launch. The number above is read straight from the wallet every time this page loads, never typed in by hand. It is a plan, not a guarantee.
         </p>
       </div>
-      <div style={{ padding: "clamp(22px, 3vw, 34px)", background: "var(--jet)", color: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
+      <div className="pad plate-char" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 16, background: "var(--char)", borderLeft: "1px solid var(--line)" }}>
         <div className="eyebrow">RESERVE WALLET</div>
-        <div className="mono" style={{ fontWeight: 700, fontSize: 13, wordBreak: "break-all", lineHeight: 1.6, color: "rgba(255,255,255,.85)" }}>{RESERVE_WALLET}</div>
-        <a className="btn btn-volt" href={`https://solscan.io/account/${RESERVE_WALLET}`} target="_blank" rel="noopener noreferrer" style={{ alignSelf: "flex-start" }}>
+        <div className="mono" style={{ fontWeight: 500, fontSize: 14, wordBreak: "break-all", lineHeight: 1.6, color: "var(--bone)" }}>{RESERVE_WALLET}</div>
+        <a className="btn btn-heat" href={`https://solscan.io/account/${RESERVE_WALLET}`} target="_blank" rel="noopener noreferrer" style={{ alignSelf: "flex-start" }}>
           VERIFY ON SOLSCAN <Arrow />
         </a>
+        <div className="mono" style={{ fontSize: 11, letterSpacing: ".12em", color: "var(--slag)" }}>DON&apos;T TRUST THE PAGE · CHECK THE CHAIN</div>
       </div>
     </div>
   );

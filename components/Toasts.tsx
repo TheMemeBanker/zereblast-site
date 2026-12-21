@@ -6,11 +6,11 @@ import { DROP_EVENT, SCORE_EVENT, unlockedBetween, type DropResult, type RunResu
 type Toast = { id: number; title: string; body: string; color: string };
 type Piece = { id: number; left: number; x: number; rot: number; d: number; delay: number; color: string };
 
-const COLORS = ["#c8ff00", "#ffffff", "#3ec7ff", "#8a5cff", "#ff3b2f", "#ffb000"];
+const COLORS = ["#ff3b0f", "#ff8a1f", "#ffd84a", "#fff3c2", "#f3eadc", "#2ee6d6"];
 let seq = 0;
 
 /**
- * Broadcast toasts + confetti shards. Listens for real events only (a finished
+ * Heat toasts + spark shower. Listens for real events only (a finished
  * run, an opened crate) and announces what actually changed: level ups,
  * ladder unlocks, honors, contracts.
  */
@@ -44,20 +44,20 @@ export default function Toasts() {
       const r = (e as CustomEvent<RunResult>).detail;
       if (!r) return;
       const list: Omit<Toast, "id">[] = [];
-      if (r.levelUp) list.push({ title: `LEVEL ${r.levelUp}`, body: `You're now ${r.progress.rank}.`, color: "var(--violet)" });
-      if (r.levelUp) for (const u of unlockedBetween(r.levelFrom, r.levelUp)) list.push({ title: "LADDER UNLOCK", body: `${u.name} is in your Loadout.`, color: "var(--amber)" });
-      for (const b of r.badgesUnlocked) list.push({ title: "HONOR EARNED", body: b, color: "var(--signal)" });
-      if (r.missionDay) list.push({ title: "CONTRACT DAY", body: "All three contracts closed. +500 XP.", color: "var(--volt)" });
-      else for (const m of r.missionsDone) list.push({ title: "CONTRACT CLOSED", body: `${m} · +300 XP`, color: "var(--ice)" });
+      if (r.levelUp) list.push({ title: `LEVEL ${r.levelUp}`, body: `You're now ${r.progress.rank}.`, color: "var(--solar)" });
+      if (r.levelUp) for (const u of unlockedBetween(r.levelFrom, r.levelUp)) list.push({ title: "ASCENT UNLOCK", body: `${u.name} is in your Armory.`, color: "var(--flare)" });
+      for (const b of r.badgesUnlocked) list.push({ title: "MEDAL EARNED", body: b, color: "var(--magma)" });
+      if (r.missionDay) list.push({ title: "FULL SWEEP", body: "All three ops cleared. +500 XP.", color: "var(--solar)" });
+      else for (const m of r.missionsDone) list.push({ title: "OP CLEARED", body: `${m} · +300 XP`, color: "var(--coolant)" });
       push(list, !!r.levelUp || r.badgesUnlocked.length > 0 || r.missionDay);
     };
     const onDrop = (e: Event) => {
       const r = (e as CustomEvent<DropResult>).detail;
       if (!r) return;
-      const list: Omit<Toast, "id">[] = [{ title: r.jackpot ? "JACKPOT" : "SUPPLY DROP", body: `+${r.xp.toLocaleString("en-US")} XP`, color: r.jackpot ? "var(--signal)" : "var(--volt)" }];
+      const list: Omit<Toast, "id">[] = [{ title: r.jackpot ? "JACKPOT" : "HEAT CACHE", body: `+${r.xp.toLocaleString("en-US")} XP`, color: r.jackpot ? "var(--magma)" : "var(--flare)" }];
       if (r.levelUp) {
-        list.push({ title: `LEVEL ${r.levelUp}`, body: `You're now ${r.progress.rank}.`, color: "var(--violet)" });
-        for (const u of unlockedBetween(r.levelFrom, r.levelUp)) list.push({ title: "LADDER UNLOCK", body: `${u.name} is in your Loadout.`, color: "var(--amber)" });
+        list.push({ title: `LEVEL ${r.levelUp}`, body: `You're now ${r.progress.rank}.`, color: "var(--solar)" });
+        for (const u of unlockedBetween(r.levelFrom, r.levelUp)) list.push({ title: "ASCENT UNLOCK", body: `${u.name} is in your Armory.`, color: "var(--flare)" });
       }
       push(list, true);
     };
