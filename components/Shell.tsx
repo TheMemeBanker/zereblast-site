@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Arrow, Bolt, Mark, Wordmark } from "./Brand";
-import { Countdown, LevelChip } from "./Progression";
+import { Countdown } from "./Progression";
 import { usePlay } from "./Play";
-import { CA, PUMP_URL, ZEREBRO_BUY_URL } from "./ca";
+import { PUMP_URL, ZEREBRO_BUY_URL } from "./ca";
 import { isActive, SEASON, SECTORS } from "@/lib/site";
 
 /** UTC date, client-only so SSR and first paint agree. */
@@ -21,14 +21,43 @@ function UtcDate() {
   return <span className="num-tab">{d ?? "----------"}</span>;
 }
 
+/**
+ * The two token buttons, side by side at the top of every page.
+ * $ZEREBRO buys on Jupiter. $ZEREBLAST links to pump.fun once a CA is set in
+ * components/ca.ts; until then it shows CA SOON and links nowhere.
+ */
+export function TokenButtons() {
+  return (
+    <div className="tokbtns" role="group" aria-label="Tokens">
+      <a className="tokbtn tok-zerebro" href={ZEREBRO_BUY_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy $ZEREBRO on Jupiter">
+        <b>$ZEREBRO</b>
+        <span>BUY ↗</span>
+      </a>
+      {PUMP_URL ? (
+        <a className="tokbtn tok-zereblast" href={PUMP_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy $ZEREBLAST on pump.fun">
+          <b>$ZEREBLAST</b>
+          <span>BUY ↗</span>
+        </a>
+      ) : (
+        <span className="tokbtn tok-zereblast pending" aria-label="$ZEREBLAST contract address coming soon">
+          <b>$ZEREBLAST</b>
+          <span>CA SOON</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function StatusBar() {
   return (
     <div className="statusbar">
       <div className="wrap">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-          <span className="live" /> <span className="hot">LIVE</span> <span className="sep">/</span> <UtcDate /> <span className="sep hide-sm">/</span> <span className="hide-sm">{SEASON}</span>
+          <span className="live" /> <span className="hot">LIVE</span> <span className="sep hide-sm">/</span> <span className="hide-sm"><UtcDate /></span> <span className="sep hide-md">/</span> <span className="hide-md">{SEASON}</span>
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+          <a href="https://zerebro.org/" target="_blank" rel="noopener noreferrer" className="sb-link">ZEREBRO.ORG ↗</a>
+          <span className="sep">/</span>
           <span className="hide-sm">DAILY RESET</span>
           <span className="hot"><Countdown /></span>
           <span className="hide-sm" style={{ color: "var(--slag)" }}>UTC</span>
@@ -89,6 +118,9 @@ function MobileSheet({ onClose, pathname }: { onClose: () => void; pathname: str
             $ZEREBLAST ON PUMP.FUN <Arrow size={14} />
           </a>
         )}
+        <a className="btn btn-line" href="https://zerebro.org/" target="_blank" rel="noopener noreferrer">
+          ZEREBRO.ORG <Arrow size={14} />
+        </a>
       </div>
     </div>
   );
@@ -106,7 +138,7 @@ export function Masthead() {
             <Mark size={42} />
             <Wordmark size={21} className="hide-sm" />
           </Link>
-          <nav className="nav hide-md" aria-label="Sectors">
+          <nav className="nav hide-nav" aria-label="Sectors">
             {SECTORS.map((s) => (
               <Link key={s.href} href={s.href} aria-current={isActive(pathname, s.href) ? "page" : undefined}>
                 <span className="n">{s.n}</span>
@@ -115,12 +147,7 @@ export function Masthead() {
             ))}
           </nav>
           <div className="mast-right">
-            {CA && (
-              <Link href="/reserve/#token" className="tag tag-heat hide-sm" style={{ height: 44, padding: "0 12px", fontSize: 11 }} aria-label="$ZEREBLAST token">
-                $ZEREBLAST
-              </Link>
-            )}
-            <LevelChip />
+            <TokenButtons />
             <button type="button" className="btn btn-heat btn-sm hide-sm" onClick={start} style={{ height: 44 }}>
               <Bolt size={15} color="var(--char)" /> IGNITE
             </button>

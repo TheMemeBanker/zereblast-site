@@ -315,7 +315,7 @@ kbd.key {
 /* ------------------------------------------------------------ status bar + masthead */
 
 .statusbar { background: #070504; border-bottom: 1px solid var(--line); font-family: var(--font-plex-mono), monospace; font-weight: 600; font-size: 11px; letter-spacing: 0.14em; color: var(--bone-2); text-transform: uppercase; }
-.statusbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 34px; }
+.statusbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 34px; white-space: nowrap; }
 .statusbar .sep { color: var(--char-4); }
 .statusbar .hot { color: var(--solar); }
 
@@ -350,6 +350,19 @@ kbd.key {
 .sheet nav a .d { font-family: var(--font-plex-mono), monospace; font-size: 11px; letter-spacing: 0.16em; color: var(--slag); text-align: right; }
 .sheet nav a[aria-current="page"] .t { background: var(--heat); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes zb-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* token buttons (masthead) */
+.tokbtns { display: inline-flex; align-items: stretch; gap: 6px; }
+.tokbtn { display: inline-flex; flex-direction: column; justify-content: center; gap: 3px; height: 44px; padding: 0 12px; text-decoration: none; border: 1px solid transparent; transition: transform 0.15s var(--r-ease), filter 0.15s; white-space: nowrap; }
+.tokbtn b { font-family: var(--font-unbounded), sans-serif; font-weight: 900; font-size: 11.5px; letter-spacing: -0.01em; line-height: 1; }
+.tokbtn span { font-family: var(--font-plex-mono), monospace; font-weight: 600; font-size: 9px; letter-spacing: 0.16em; line-height: 1; opacity: 0.8; }
+a.tokbtn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.tok-zerebro { background: var(--coolant); color: var(--char); }
+.tok-zereblast { background: var(--heat); color: var(--char); }
+.tokbtn.pending { background: transparent; color: var(--bone); border-color: rgba(255, 138, 31, 0.55); cursor: default; }
+.tokbtn.pending span { color: var(--flare); opacity: 1; }
+.sb-link { color: var(--solar); text-decoration: none; }
+.sb-link:hover { color: var(--bone); }
 
 /* ------------------------------------------------------------ hero */
 
@@ -589,6 +602,7 @@ kbd.key {
 .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
 .show-sm, .show-md { display: none !important; }
+@media (max-width: 1220px) { .hide-nav { display: none !important; } .menu-btn { display: inline-flex; } }
 .fab { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 45; }
 
 @media (max-width: 1080px) {
@@ -613,7 +627,11 @@ kbd.key {
   .statstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .statstrip > div:nth-child(3) { border-left: 0; }
   .statstrip > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .masthead .wrap { height: 64px; }
+  .masthead .wrap { height: 64px; gap: 10px; }
+  .tokbtn { height: 40px; padding: 0 9px; }
+  .tokbtn b { font-size: 10px; }
+  .tokbtn span { font-size: 8px; }
+  .brand-link svg { width: 36px; height: 36px; }
   .nav a[aria-current="page"]::after { bottom: -12px; }
   .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .foot-grid { grid-template-columns: 1fr 1fr; }
