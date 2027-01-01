@@ -15,22 +15,22 @@ export function LaunchPad() {
   const last = p?.runs?.length ? p.runs[p.runs.length - 1] : null;
   return (
     <div className="plate plate-hot split" style={{ overflow: "hidden" }}>
-      <div style={{ position: "relative", display: "grid", placeItems: "center", minHeight: 340, padding: 30, background: "radial-gradient(55% 60% at 50% 50%, rgba(255,138,31,.25), transparent 72%)", borderRight: "1px solid var(--line)" }}>
-        <button type="button" onClick={start} aria-label="Ignite a run" style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }}>
+      <div style={{ position: "relative", display: "grid", placeItems: "center", minHeight: 340, padding: 30, background: "radial-gradient(circle, rgba(255,61,139,.22) 2px, transparent 2.4px) 0 0 / 14px 14px", borderRight: "3px solid var(--ink)" }}>
+        <button type="button" onClick={start} aria-label="Start a run" style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }}>
           <Emblem size={280} spin />
         </button>
       </div>
       <div className="pad" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
-        <div className="eyebrow">READY ON THE PAD</div>
+        <div className="eyebrow">INSERT COIN · IT’S FREE</div>
         <div className="display" style={{ fontSize: "clamp(34px, 4.4vw, 58px)" }}>
-          ONE TAP TO <span className="heat-text">IGNITE</span>
+          ONE TAP TO <span className="heat-text">PLAY</span>
         </div>
         <p className="lede" style={{ fontSize: 16 }}>
           The game opens right here and closes back to this page. Three lives, a new wave every fifteen seconds, the Entity every fourth wave. Your run is saved the moment it ends.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <button type="button" className="btn btn-heat btn-xl btn-shine pulse" onClick={start}>
-            <Bolt size={20} color="var(--char)" /> IGNITE A RUN <Arrow />
+            <Bolt size={20} /> PRESS START <Arrow />
           </button>
         </div>
         <div className="mono" style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".1em", color: "var(--muted)" }}>
@@ -48,7 +48,7 @@ export function Bests() {
     ["HI-SCORE", played ? n(p!.best) : "—"],
     ["BEST WAVE", played ? String(p!.totals.bestWave) : "—"],
     ["BEST COMBO", played && p!.totals.bestCombo ? `${p!.totals.bestCombo}` : "—"],
-    ["ENTITIES DOWN", played ? n(p!.totals.bosses) : "—"],
+    ["ENTITY KOs", played ? n(p!.totals.bosses) : "—"],
     ["Z COINS", played ? n(p!.totals.coins) : "—"],
     ["RUNS", played ? n(p!.plays) : "—"],
   ];
@@ -127,12 +127,12 @@ export function BurnStreak() {
     <div className="plate pad">
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: 14, marginBottom: 22 }}>
         <div>
-          <div className="eyebrow">BURN STREAK</div>
+          <div className="eyebrow">DAY STREAK</div>
           <div className="display" style={{ fontSize: "clamp(40px, 5vw, 64px)", marginTop: 12 }}>
             <span className={streak > 0 ? "heat-text" : undefined}>{streak}</span> {streak === 1 ? "DAY" : "DAYS"}
           </div>
         </div>
-        <p style={{ margin: 0, color: "var(--fg-2)", maxWidth: 380 }}>Finish one run on a UTC day to keep it burning. Miss a day and it starts over. Medals land at 3 and 7 days.</p>
+        <p style={{ margin: 0, color: "var(--fg-2)", maxWidth: 380 }}>Finish one run on a UTC day to keep it going. Miss a day and it starts over. Badges land at 3 and 7 days.</p>
       </div>
       <div className="cal" aria-label="The last 14 days">
         {(days.length ? days : Array.from({ length: 14 }, (_, i) => ({ d: `x${i}`, label: "" }))).map((x) => (
@@ -142,8 +142,8 @@ export function BurnStreak() {
         ))}
       </div>
       <div className="cal-legend">
-        <span>◆ LAST 14 DAYS</span>
-        <span style={{ color: "var(--flare)" }}>■ PLAYED</span>
+        <span>● LAST 14 DAYS</span>
+        <span style={{ color: "var(--pink-deep)" }}>● PLAYED</span>
         <span>TODAY = LAST CELL</span>
       </div>
     </div>

@@ -22,17 +22,17 @@ import { PERKS, type Perk, type PerkId } from "@/lib/perks";
  * Keys are matched on e.code against the game's own alphabet.
  */
 
-// brand v5 (BLAST LEAGUE) palette; const names are legacy roles
-const ORANGE = "#ff8a1f"; // glitch blocks + lives: flare
-const BLUE = "#ff3b0f"; // big blocks, warnings: magma
-const YELLOW = "#ffd84a"; // coins, power, wave: solar
-const CREAM = "#f3eadc";
-const MINT = "#2ee6d6"; // combo: coolant
-const SKY = "#2ee6d6"; // coolant
-const MUTED = "#8a7b70";
-const BG = "#0a0605";
-const FLOOR = "#2a1f1b";
-const LINE = "#ff8a1f"; // the floor line: flare
+// brand v7 (PRINT RUN) riso palette; const names are legacy roles
+const ORANGE = "#ff3d8b"; // glitch blocks + lives: fluoro pink
+const BLUE = "#2b59ff"; // big blocks, warnings: riso blue
+const YELLOW = "#ffd331"; // coins, power, wave: highlighter yellow
+const CREAM = "#fff4de"; // paper
+const MINT = "#00c2a8"; // combo: teal
+const SKY = "#00c2a8"; // teal
+const MUTED = "#8d8496";
+const BG = "#16131f"; // ink
+const FLOOR = "#2f2a42";
+const LINE = "#ff3d8b"; // the floor line: pink
 
 type Enemy = { x: number; y: number; s: number; vy: number; hp: number; max: number; color: string; seed: number; sway: number };
 type Shot = { x: number; y: number; vx: number; vy: number; pierce?: number; hit?: number };
@@ -673,7 +673,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         ctx.globalAlpha = 1;
       }
       if (g.paused) {
-        ctx.fillStyle = "rgba(10,6,5,0.78)";
+        ctx.fillStyle = "rgba(22,19,31,0.8)";
         ctx.fillRect(0, 0, W, H);
         ctx.textAlign = "center";
         ctx.fillStyle = YELLOW;
@@ -681,7 +681,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         ctx.fillText("PAUSED", W / 2, H / 2 - 6);
       }
       if (g.hurt > 0.45) {
-        ctx.fillStyle = "rgba(255,59,15,0.22)";
+        ctx.fillStyle = "rgba(255,61,139,0.24)";
         ctx.fillRect(0, 0, W, H);
       }
       ctx.restore();
@@ -812,10 +812,10 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
 
   if (!open) return null;
 
-  const ui: React.CSSProperties = { fontFamily: "var(--font-plex-mono)", fontWeight: 600, letterSpacing: ".08em" };
+  const ui: React.CSSProperties = { fontFamily: "var(--font-mono)", fontWeight: 700, letterSpacing: ".08em" };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-3" style={{ background: "radial-gradient(60% 60% at 50% 45%, rgba(255,59,15,.18), rgba(7,5,4,.96) 70%)", backdropFilter: "blur(6px)" }} role="dialog" aria-label="ZEREBLAST game" aria-modal="true">
+    <div className="on-ink fixed inset-0 z-50 flex items-center justify-center px-3" style={{ background: "radial-gradient(circle, rgba(255,61,139,.16) 2px, transparent 2.4px) 0 0 / 16px 16px, rgba(22,19,31,.95)", backdropFilter: "blur(6px)" }} role="dialog" aria-label="ZEREBLAST game" aria-modal="true">
       <div className="relative flex flex-col items-center gap-4" style={{ width: dims.cssW }}>
         {/* top bar */}
         <div className="w-full flex items-center justify-between gap-3">
@@ -843,11 +843,11 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
           />
 
           {phase !== "play" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-4" style={{ background: "radial-gradient(circle at 50% 42%, rgba(255,138,31,.2), rgba(10,6,5,.95) 70%)", color: "#f3eadc", fontFamily: "var(--font-grotesk)", fontWeight: 500 }}>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-4" style={{ background: "radial-gradient(circle, rgba(255,211,49,.12) 2px, transparent 2.4px) 0 0 / 14px 14px, rgba(22,19,31,.94)", color: "#fff4de", fontFamily: "var(--font-body)", fontWeight: 500 }}>
               {phase === "perk" ? (
                 <>
                   <div className="display heat-text" style={{ fontSize: dims.cssW < 400 ? 32 : 44 }}>UPGRADE</div>
-                  <div style={{ fontSize: 13, color: "rgba(243,234,220,.8)" }}>Wave {perkWave} reached. Pick one, it stacks for the rest of the run.</div>
+                  <div style={{ fontSize: 13, color: "rgba(255,244,222,.8)" }}>Wave {perkWave} reached. Pick one, it stacks for the rest of the run.</div>
                   <div style={{ display: "flex", flexDirection: dims.cssW < 520 ? "column" : "row", gap: 10, width: "100%", maxWidth: 620, justifyContent: "center" }}>
                     {choices.map((pk, i) => {
                       const lv = pk.lv;
@@ -857,7 +857,7 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
                           type="button"
                           onClick={() => choosePerk(pk.id)}
                           className="plate plate-flat"
-                          style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: dims.cssW < 520 ? "row" : "column", alignItems: "center", gap: dims.cssW < 520 ? 10 : 6, padding: dims.cssW < 520 ? "8px 12px" : "14px 10px", cursor: "pointer", color: "var(--bone)", background: "#140e0c", border: "1px solid rgba(243,234,220,.16)", textAlign: dims.cssW < 520 ? "left" : "center" }}
+                          style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: dims.cssW < 520 ? "row" : "column", alignItems: "center", gap: dims.cssW < 520 ? 10 : 6, padding: dims.cssW < 520 ? "8px 12px" : "14px 10px", cursor: "pointer", color: "var(--bone)", background: "#221e30", border: "2px solid rgba(255,244,222,.3)", borderRadius: 12, textAlign: dims.cssW < 520 ? "left" : "center" }}
                         >
                           <span className="mono" style={{ display: "grid", placeItems: "center", flex: "none", width: 34, height: 34, background: pk.color, clipPath: "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)", fontWeight: 600, fontSize: 15, color: "var(--char)" }}>{i + 1}</span>
                           <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -868,34 +868,34 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
                       );
                     })}
                   </div>
-                  <div className="mono" style={{ fontSize: 11, letterSpacing: ".12em", color: "rgba(243,234,220,.55)" }}>TAP A CARD OR PRESS 1 · 2 · 3</div>
+                  <div className="mono" style={{ fontSize: 11, letterSpacing: ".12em", color: "rgba(255,244,222,.55)" }}>TAP A CARD OR PRESS 1 · 2 · 3</div>
                 </>
               ) : phase === "title" ? (
                 <>
                   <Wordmark size={dims.cssW < 400 ? 26 : 38} />
-                  <div style={{ fontSize: dims.cssW < 400 ? 13 : 15, lineHeight: 1.5, maxWidth: 380, color: "rgba(243,234,220,.85)" }}>
+                  <div style={{ fontSize: dims.cssW < 400 ? 13 : 15, lineHeight: 1.5, maxWidth: 380, color: "rgba(255,244,222,.85)" }}>
                     Glitch blocks are breaching the field. Chain kills for combo multipliers, pick an upgrade every 3rd wave, keep your lives. Every 4th wave the Entity shows up.
                   </div>
                   <button onClick={start} className="btn btn-heat btn-xl btn-shine pulse">
-                    IGNITE
+                    PRESS START
                   </button>
-                  <div className="mono" style={{ fontSize: 11, letterSpacing: ".1em", color: "rgba(243,234,220,.6)" }}>
+                  <div className="mono" style={{ fontSize: 11, letterSpacing: ".1em", color: "rgba(255,244,222,.6)" }}>
                     ARROWS / A D TO MOVE · AUTO-FIRE · P PAUSE · TOUCH: DRAG
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".22em", color: "var(--magma)" }}>CORE BREACHED</div>
+                  <div className="mono" style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".22em", color: "var(--magma)" }}>KO! THE GLITCH GOT YOU</div>
                   <div className="display" style={{ fontSize: dims.cssW < 400 ? 34 : 48 }}>GAME OVER</div>
                   <div className="display num-tab heat-text" style={{ fontSize: dims.cssW < 400 ? 32 : 42 }}>{last.score.toLocaleString("en-US")}</div>
                   <div className={`tag ${result?.isBest ? "tag-heat" : "tag-ghost"}`}>
                     {result?.isBest ? "NEW HIGH SCORE" : `HIGH SCORE ${best.toLocaleString("en-US")}`}
                   </div>
-                  <div className="mono" style={{ fontSize: 12, letterSpacing: ".06em", color: "rgba(243,234,220,.75)" }}>
+                  <div className="mono" style={{ fontSize: 12, letterSpacing: ".06em", color: "rgba(255,244,222,.75)" }}>
                     WAVE {last.wave} · {last.coins} Z COIN{last.coins === 1 ? "" : "S"}{last.bosses ? ` · ${last.bosses} ENTIT${last.bosses === 1 ? "Y" : "IES"} DOWN` : ""}
                   </div>
                   {(lastCombo >= 2 || lastPerks.length > 0) && (
-                    <div className="mono" style={{ fontSize: 11, letterSpacing: ".04em", color: "rgba(243,234,220,.7)", maxWidth: 420 }}>
+                    <div className="mono" style={{ fontSize: 11, letterSpacing: ".04em", color: "rgba(255,244,222,.7)", maxWidth: 420 }}>
                       {lastCombo >= 2 ? `BEST COMBO ${lastCombo} (x${comboMult(lastCombo)})` : ""}
                       {lastCombo >= 2 && lastPerks.length ? " · " : ""}
                       {lastPerks.length ? lastPerks.join(", ") : ""}
@@ -917,11 +917,11 @@ export default function BlastGame({ open, onClose }: { open: boolean; onClose: (
         </div>
 
         {/* bottom strip: honest local records */}
-        <div className="w-full flex items-center justify-between" style={{ ...ui, fontSize: 13, color: "rgba(243,234,220,.85)" }}>
+        <div className="w-full flex items-center justify-between" style={{ ...ui, fontSize: 13, color: "rgba(255,244,222,.85)" }}>
           <span>HI <span style={{ color: MINT }}>{pad(best)}</span></span>
           <span>STREAK <span style={{ color: BLUE }}>{streak}</span> · RUNS <span style={{ color: SKY }}>{plays}</span></span>
         </div>
-        <div className="w-full text-center" style={{ ...ui, fontSize: 11, fontWeight: 500, color: "rgba(243,234,220,.5)" }}>
+        <div className="w-full text-center" style={{ ...ui, fontSize: 11, fontWeight: 500, color: "rgba(255,244,222,.5)" }}>
           Records live in this browser only. {paused ? "Paused. " : ""}Esc quits.
         </div>
       </div>

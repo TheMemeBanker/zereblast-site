@@ -41,14 +41,12 @@ export default function ReservePage() {
           <ZerebroBuy />
         </div>
       </section>
-      {CA && (
-        <section className="zone">
-          <div className="wrap">
-            <SectionHead n="C" k="THE TOKEN" title={<>$ZERE<span className="heat-text">BLAST</span></>} lede="Copy the contract address from this card only." />
-            <TokenPanel />
-          </div>
-        </section>
-      )}
+      <section className="zone">
+        <div className="wrap">
+          <SectionHead n="C" k="THE TOKEN" title={<>$ZERE<span className="heat-text">BLAST</span></>} lede={CA ? "Copy the contract address from this card only." : "The contract address goes on this card when it drops."} />
+          <TokenPanel />
+        </div>
+      </section>
     </>
   );
 }

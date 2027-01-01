@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Inner-route hero: crumbs, a giant title, a lede and a ghost sector number. */
+/** Inner-route hero: crumbs, a giant title, a lede and a ghost page number. */
 export default function PageHero({ n, title, accent, lede, children }: { n: string; title: string; accent?: string; lede: string; children?: React.ReactNode }) {
   return (
     <section className="phero">
@@ -9,7 +9,7 @@ export default function PageHero({ n, title, accent, lede, children }: { n: stri
         <div className="crumbs">
           <Link href="/">ZEREBLAST</Link>
           <span aria-hidden="true">/</span>
-          <span>SECTOR {n}</span>
+          <span className="pg">PAGE {n}</span>
         </div>
         <h1 className="display">
           {title}

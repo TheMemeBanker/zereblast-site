@@ -10,8 +10,8 @@ const n = (v: number) => v.toLocaleString("en-US");
 
 function RewardArt({ r }: { r: Reward }) {
   if (r.kind === "blaster") {
-    const bg = r.color === "prism" ? "conic-gradient(#ff3b0f, #ffd84a, #2ee6d6, #7b2cff, #ff3b0f)" : r.color;
-    const glow = r.color === "prism" ? "#ff8a1f" : r.color;
+    const bg = r.color === "prism" ? "conic-gradient(#2b59ff, #ffd331, #00c2a8, #7b2cff, #2b59ff)" : r.color;
+    const glow = r.color === "prism" ? "#ff3d8b" : r.color;
     return (
       <div style={{ display: "flex", gap: 7, alignItems: "flex-end" }}>
         {[22, 40, 22].map((h, i) => (
@@ -32,7 +32,7 @@ function RewardArt({ r }: { r: Reward }) {
 
 const KIND = { blaster: "BLASTER", title: "TITLE", frame: "FRAME" } as const;
 
-/** Season 01: fifteen unlocks from level 2 to 16. Rewards equip in the Armory. */
+/** Season 01: fifteen unlocks from level 2 to 16. Rewards equip in the stash. */
 export function AscentTrack() {
   const p = useProgress();
   const level = p?.level ?? 1;
@@ -55,7 +55,7 @@ export function AscentTrack() {
           <div>
             <div className="display" style={{ fontSize: 28 }}>{unlocked}/{PASS.length} UNLOCKED</div>
             <div className="mono" style={{ fontWeight: 600, color: "var(--muted)", fontSize: 12, letterSpacing: ".08em", marginTop: 6 }}>
-              {nextTier ? `NEXT · ${nextTier.name} · LV ${nextTier.level}` : "ASCENT COMPLETE · LEGEND STATUS"}
+              {nextTier ? `NEXT · ${nextTier.name} · LV ${nextTier.level}` : "CLIMB COMPLETE · LEGEND STATUS"}
             </div>
           </div>
         </div>

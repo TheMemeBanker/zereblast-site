@@ -17,15 +17,15 @@ function Block({ color, size = 38, big }: { color: string; size?: number; big?: 
       <rect x="9" y="6" width="2" height="2" fill={color} />
       <rect x="3" y="9" width="2" height="2" fill={color} />
       <rect x="8" y="9" width="3" height="2" fill={color} />
-      {big && <rect x="1" y="0" width="11" height="1" fill="#fff3c2" />}
+      {big && <rect x="1" y="0" width="11" height="1" fill="#ffffff" />}
     </svg>
   );
 }
 
 export const STEPS = [
-  { n: "01", title: "IGNITE", body: "The game opens over whatever page you're on. No account, no download, no wallet. Keyboard or touch." },
+  { n: "01", title: "PRESS START", body: "The game opens over whatever page you're on. No account, no download, no wallet. Keyboard or touch." },
   { n: "02", title: "CHAIN + BUILD", body: "You fire on your own. Chain kills for up to x4 points and pick an upgrade every third wave to build the run." },
-  { n: "03", title: "ASCEND", body: "Every point is XP. Ops, medals and the daily cache stack on top. Levels unlock blasters, titles and frames." },
+  { n: "03", title: "CLIMB", body: "Every point is XP. Dares, badges and the daily crate stack on top. Levels unlock blasters, titles and frames." },
 ];
 
 export function Steps() {
@@ -72,8 +72,8 @@ export function Controls() {
 }
 
 const ROSTER: { name: string; what: string; pts: string; icon: React.ReactNode }[] = [
-  { name: "GLITCH BLOCK", what: "Falls and sways. One shot.", pts: "100 PTS · MORE EVERY 2 WAVES", icon: <Block color="#ff8a1f" /> },
-  { name: "BIG BLOCK", what: "Three shots, heavier. From wave 2.", pts: "350 PTS · MORE EVERY 2 WAVES", icon: <Block color="#ff3b0f" big /> },
+  { name: "GLITCH BLOCK", what: "Falls and sways. One shot.", pts: "100 PTS · MORE EVERY 2 WAVES", icon: <Block color="#ff3d8b" /> },
+  { name: "BIG BLOCK", what: "Three shots, heavier. From wave 2.", pts: "350 PTS · MORE EVERY 2 WAVES", icon: <Block color="#2b59ff" big /> },
   // eslint-disable-next-line @next/next/no-img-element
   { name: "Z COIN", what: "Drops from kills. Catch it.", pts: "+500 PTS", icon: <img src="/coin-trimmed.png" alt="" width={36} height={36} style={{ imageRendering: "pixelated" }} /> },
   // eslint-disable-next-line @next/next/no-img-element
@@ -84,7 +84,7 @@ const ROSTER: { name: string; what: string; pts: string; icon: React.ReactNode }
 export function Roster() {
   return (
     <div className="plate pad">
-      <div className="display" style={{ fontSize: 28 }}>THE ROSTER</div>
+      <div className="display" style={{ fontSize: 28 }}>THE CAST</div>
       <div style={{ marginTop: 10 }}>
         {ROSTER.map((r) => (
           <div key={r.name} className="roster-row">
@@ -128,9 +128,9 @@ export function ScoreTable() {
     ["The Entity", "2,500 × wave scaling"],
     ["Combo", "x0.5 per 5-kill chain, max x4"],
     ["XP from a run", "1 XP per point scored"],
-    ["Each op cleared", "+300 XP"],
-    ["Full sweep (all 3 ops)", "+500 XP"],
-    ["Daily heat cache", "+150 to 450 XP (1 in 20: 1,000)"],
+    ["Each dare done", "+300 XP"],
+    ["Clean sheet (all 3 dares)", "+500 XP"],
+    ["Daily crate", "+150 to 450 XP (1 in 20: 1,000)"],
   ];
   return (
     <div className="plate pad">
@@ -152,9 +152,9 @@ export function ScoreTable() {
 export const FAQ: [string, string][] = [
   ["Do I need an account or a wallet?", "No. ZEREBLAST runs in your browser. There is no sign-up, no download and nothing to connect to play."],
   ["Where are my records stored?", "In this browser's local storage, and nowhere else. Clearing site data, switching browsers or using a private window starts you fresh. Nothing is uploaded."],
-  ["Can I buy XP or unlocks?", "No. Every level, blaster, title, frame and medal comes from playing. There is nothing for sale in the game."],
-  ["When do the ops and the cache reset?", "Every day at 00:00 UTC. The countdown in the top bar shows exactly how long is left."],
-  ["What keeps my streak alive?", "Finishing at least one run on a UTC day. Opening the heat cache tops up XP but does not count toward the streak."],
+  ["Can I buy XP or unlocks?", "No. Every level, blaster, title, frame and badge comes from playing. There is nothing for sale in the game."],
+  ["When do the dares and the crate reset?", "Every day at 00:00 UTC. The countdown in the top bar shows exactly how long is left."],
+  ["What keeps my streak alive?", "Finishing at least one run on a UTC day. Opening the daily crate tops up XP but does not count toward the streak."],
   ["What is the $ZEREBRO reserve?", "A wallet of $ZEREBRO set aside for holders and daily players, planned to be claimed on-chain at game launch. The Reserve page reads the balance live from the chain. It is a plan, not a guarantee."],
 ];
 

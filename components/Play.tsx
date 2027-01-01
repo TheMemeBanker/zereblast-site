@@ -5,8 +5,8 @@ import BlastGame from "./BlastGame";
 import Toasts from "./Toasts";
 
 /**
- * One game for the whole site. Every route can ignite it (masthead, hero
- * reactor, launch bay, CTAs) and the overlay, toasts and sparks live once,
+ * One game for the whole site. Every route can start it (masthead, hero
+ * cover, the arcade, CTAs) and the overlay, toasts and sparks live once,
  * in the root layout, so a run is never cut short by a navigation.
  */
 const PlayCtx = createContext<() => void>(() => {});

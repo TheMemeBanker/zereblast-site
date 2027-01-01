@@ -7,7 +7,7 @@ import { Arrow, Bolt, Mark, Wordmark } from "./Brand";
 import { Countdown } from "./Progression";
 import { usePlay } from "./Play";
 import { PUMP_URL, ZEREBRO_BUY_URL } from "./ca";
-import { isActive, SEASON, SECTORS } from "@/lib/site";
+import { ISSUE, isActive, SEASON, SECTORS } from "@/lib/site";
 
 /** UTC date, client-only so SSR and first paint agree. */
 function UtcDate() {
@@ -52,14 +52,14 @@ export function StatusBar() {
     <div className="statusbar">
       <div className="wrap">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-          <span className="live" /> <span className="hot">LIVE</span> <span className="sep hide-sm">/</span> <span className="hide-sm"><UtcDate /></span> <span className="sep hide-md">/</span> <span className="hide-md">{SEASON}</span>
+          <span className="live" /> <span className="hot">{ISSUE}</span> <span className="sep hide-sm">/</span> <span className="hide-sm"><UtcDate /></span> <span className="sep hide-md">/</span> <span className="hide-md">{SEASON}</span>
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
           <a href="https://zerebro.org/" target="_blank" rel="noopener noreferrer" className="sb-link">ZEREBRO.ORG ↗</a>
           <span className="sep">/</span>
-          <span className="hide-sm">DAILY RESET</span>
+          <span className="hide-sm">NEXT PRINTING</span>
           <span className="hot"><Countdown /></span>
-          <span className="hide-sm" style={{ color: "var(--slag)" }}>UTC</span>
+          <span className="hide-sm" style={{ color: "#a89db0" }}>UTC</span>
         </span>
       </div>
     </div>
@@ -92,7 +92,7 @@ function MobileSheet({ onClose, pathname }: { onClose: () => void; pathname: str
       <nav aria-label="Sectors">
         <Link href="/" onClick={onClose} aria-current={pathname === "/" ? "page" : undefined}>
           <span className="t">HOME</span>
-          <span className="d">00 · IGNITION</span>
+          <span className="d">00 · THE COVER</span>
         </Link>
         {SECTORS.map((s) => (
           <Link key={s.href} href={s.href} onClick={onClose} aria-current={isActive(pathname, s.href) ? "page" : undefined}>
@@ -110,7 +110,7 @@ function MobileSheet({ onClose, pathname }: { onClose: () => void; pathname: str
             start();
           }}
         >
-          <Bolt size={18} color="var(--char)" /> IGNITE A RUN
+          <Bolt size={18} /> PRESS START
         </button>
         {PUMP_URL && (
           <a className="btn btn-line" href={PUMP_URL} target="_blank" rel="noopener noreferrer">
@@ -134,7 +134,7 @@ export function Masthead() {
       <header className="masthead">
         <div className="wrap">
           <Link href="/" className="brand-link" aria-label="ZEREBLAST home">
-            <Mark size={42} />
+            <Mark size={48} />
             <Wordmark size={21} className="hide-sm" />
           </Link>
           <nav className="nav hide-nav" aria-label="Sectors">
@@ -147,8 +147,8 @@ export function Masthead() {
           </nav>
           <div className="mast-right">
             <TokenButtons />
-            <button type="button" className="btn btn-heat btn-sm hide-sm" onClick={start} style={{ height: 44 }}>
-              <Bolt size={15} color="var(--char)" /> IGNITE
+            <button type="button" className="btn btn-heat btn-sm hide-sm" onClick={start} style={{ height: 46 }}>
+              <Bolt size={15} /> PLAY
             </button>
             <button type="button" className="menu-btn" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
               <i />
@@ -157,10 +157,10 @@ export function Masthead() {
         </div>
       </header>
       {menu && <MobileSheet onClose={() => setMenu(false)} pathname={pathname} />}
-      {/* phones: a thumb-reach ignite button on every route */}
+      {/* phones: a thumb-reach start button on every route */}
       <div className="fab show-sm" style={{ display: undefined }}>
         <button type="button" className="btn btn-heat btn-xl" style={{ width: "100%" }} onClick={start} aria-label="Play ZEREBLAST">
-          <Bolt size={18} color="var(--char)" /> IGNITE A RUN <Arrow />
+          <Bolt size={18} /> PRESS START <Arrow />
         </button>
       </div>
     </>
@@ -174,17 +174,19 @@ export function Footer() {
         <div className="foot-grid">
           <div>
             <Link href="/" className="brand-link" aria-label="ZEREBLAST home">
-              <Mark size={52} />
-              <Wordmark size={26} />
+              <Mark size={58} tone="ink" />
+              <Wordmark size={28} tone="ink" />
             </Link>
             <p style={{ margin: "20px 0 0", color: "var(--bone-2)", maxWidth: 380, lineHeight: 1.6 }}>
-              A free pocket arcade from the Zerebro universe. Blast the glitch, bring down the Entity and climb Season 01. No account, no download, no wallet needed to play.
+              A free pocket arcade from the Zerebro universe, printed fresh every day. Blast the glitch, knock out the Entity and climb Season 01. No account, no download, no wallet needed to play.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 20 }}>
-              {PUMP_URL && (
+              {PUMP_URL ? (
                 <a href={PUMP_URL} target="_blank" rel="noopener noreferrer" className="tag tag-heat">
                   $ZEREBLAST ↗
                 </a>
+              ) : (
+                <span className="tag tag-heat">$ZEREBLAST</span>
               )}
               <span className="tag tag-ghost">{SEASON}</span>
             </div>
@@ -192,16 +194,16 @@ export function Footer() {
           <div>
             <h4>PLAY</h4>
             <ul>
-              <li><Link href="/play/">Launch bay</Link></li>
-              <li><Link href="/daily/">Daily heat</Link></li>
-              <li><Link href="/manual/">Field manual</Link></li>
+              <li><Link href="/play/">The arcade</Link></li>
+              <li><Link href="/daily/">Daily drop</Link></li>
+              <li><Link href="/manual/">How to blast</Link></li>
             </ul>
           </div>
           <div>
             <h4>PROGRESS</h4>
             <ul>
-              <li><Link href="/ascent/">The ascent</Link></li>
-              <li><Link href="/armory/">The armory</Link></li>
+              <li><Link href="/ascent/">The climb</Link></li>
+              <li><Link href="/armory/">Your stash</Link></li>
               <li><Link href="/reserve/">The reserve</Link></li>
             </ul>
           </div>
@@ -216,7 +218,7 @@ export function Footer() {
         </div>
         <div className="foot-giant" aria-hidden="true">ZEREBLAST</div>
         <div className="foot-base">
-          <span>ZEREBLAST 2026 · Your records, XP and unlocks live in this browser only.</span>
+          <span>ZEREBLAST 2027 · {ISSUE} · Your records, XP and unlocks live in this browser only.</span>
           <span>Rewards are a plan, not a guarantee.</span>
         </div>
       </div>

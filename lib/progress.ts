@@ -180,7 +180,7 @@ export const BADGES: Badge[] = [
   { id: "coins", name: "HOARD", desc: "Collect 50 Z coins all-time", icon: "coin", test: (p) => p.totals.coins >= 50 },
   { id: "streak3", name: "THREE DAYS", desc: "Play three days in a row", icon: "streak", test: (p) => p.streak >= 3 },
   { id: "streak7", name: "ONE WEEK", desc: "Play seven days in a row", icon: "streak", test: (p) => p.streak >= 7 },
-  { id: "mission", name: "FULL SWEEP", desc: "Clear all three ops in a day", icon: "mission", test: (p) => p.totals.missionDays >= 1 },
+  { id: "mission", name: "CLEAN SHEET", desc: "Do all three dares in a day", icon: "mission", test: (p) => p.totals.missionDays >= 1 },
   { id: "combo", name: "COMBO KING", desc: "Chain a 30-kill combo", icon: "combo", test: (p) => p.totals.bestCombo >= 30 },
 ];
 
@@ -304,24 +304,24 @@ export function recordRun(run: { score: number; wave: number; coins: number; bos
 export type RewardKind = "blaster" | "title" | "frame";
 export type Reward = { id: string; kind: RewardKind; name: string; level: number; color?: string };
 
-export const DEFAULT_BLASTER: Reward = { id: "b-white", kind: "blaster", name: "STOCK BONE", level: 1, color: "#f3eadc" };
+export const DEFAULT_BLASTER: Reward = { id: "b-white", kind: "blaster", name: "STOCK PAPER", level: 1, color: "#fff4de" };
 export const DEFAULT_FRAME: Reward = { id: "f-basic", kind: "frame", name: "BASIC", level: 1 };
 
 export const PASS: Reward[] = [
-  { id: "b-mint", kind: "blaster", name: "MAGMA BLASTER", level: 2, color: "#ff3b0f" },
+  { id: "b-mint", kind: "blaster", name: "HOT PINK BLASTER", level: 2, color: "#ff3d8b" },
   { id: "t-sweeper", kind: "title", name: "GLITCH SWEEPER", level: 3 },
-  { id: "b-pink", kind: "blaster", name: "COOLANT BLASTER", level: 4, color: "#2ee6d6" },
+  { id: "b-pink", kind: "blaster", name: "TEAL BLASTER", level: 4, color: "#00c2a8" },
   { id: "t-magnet", kind: "title", name: "COIN MAGNET", level: 5 },
-  { id: "b-sky", kind: "blaster", name: "FLARE BLASTER", level: 6, color: "#ff8a1f" },
-  { id: "f-silver", kind: "frame", name: "STEEL FRAME", level: 7 },
+  { id: "b-sky", kind: "blaster", name: "RISO BLUE BLASTER", level: 6, color: "#2b59ff" },
+  { id: "f-silver", kind: "frame", name: "SILVER FOIL FRAME", level: 7 },
   { id: "t-rider", kind: "title", name: "WAVE RIDER", level: 8 },
-  { id: "b-gold", kind: "blaster", name: "SOLAR BLASTER", level: 9, color: "#ffd84a" },
-  { id: "f-gold", kind: "frame", name: "BRASS FRAME", level: 10 },
+  { id: "b-gold", kind: "blaster", name: "HIGHLIGHTER BLASTER", level: 9, color: "#ffd331" },
+  { id: "f-gold", kind: "frame", name: "GOLD FOIL FRAME", level: 10 },
   { id: "t-slayer", kind: "title", name: "ENTITY SLAYER", level: 11 },
   { id: "b-entity", kind: "blaster", name: "ENTITY BLASTER", level: 12, color: "#8ccc68" },
-  { id: "f-holo", kind: "frame", name: "MOLTEN FRAME", level: 13 },
-  { id: "t-royal", kind: "title", name: "THE DETONATOR", level: 14 },
-  { id: "f-cosmic", kind: "frame", name: "SUPERNOVA FRAME", level: 15 },
+  { id: "f-holo", kind: "frame", name: "MISPRINT FRAME", level: 13 },
+  { id: "t-royal", kind: "title", name: "FRONT PAGE", level: 14 },
+  { id: "f-cosmic", kind: "frame", name: "COSMIC FRAME", level: 15 },
   { id: "b-prism", kind: "blaster", name: "PRISM BLASTER", level: 16, color: "prism" },
 ];
 export const PASS_MAX = PASS[PASS.length - 1].level;

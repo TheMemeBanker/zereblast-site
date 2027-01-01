@@ -36,7 +36,7 @@ export function LevelChip() {
   const next = p?.levelNext ?? 1500;
   const xp = p?.xp ?? 0;
   return (
-    <Link href="/ascent/" className="lvchip" aria-label={`Level ${level}, ${p?.rank ?? "ROOKIE"}. Open the ascent`}>
+    <Link href="/ascent/" className="lvchip" aria-label={`Level ${level}, ${p?.rank ?? "ROOKIE"}. Open the climb`}>
       <span className="lvhex">{level}</span>
       <span style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 78 }}>
         <span className="mono" style={{ fontSize: 10.5, fontWeight: 600, lineHeight: 1, letterSpacing: ".14em" }}>{p?.rank ?? "ROOKIE"}</span>
@@ -64,7 +64,7 @@ export function Countdown() {
   return <span className="num-tab">{String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}:{String(sec).padStart(2, "0")}</span>;
 }
 
-/* ------------------------------------------------------------ ID plate */
+/* ------------------------------------------------------------ player card */
 
 export const FRAME_CLASS: Record<string, string> = { "f-silver": "frame-steel", "f-gold": "frame-brass", "f-holo": "frame-molten", "f-cosmic": "frame-supernova" };
 
@@ -95,14 +95,14 @@ export function IdPlate() {
           <div aria-hidden="true" style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(243,234,220,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(243,234,220,.06) 1px, transparent 1px)", backgroundSize: "24px 24px", maskImage: "linear-gradient(180deg, transparent 20%, #000)" }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/char-trimmed.png" alt="" width={150} height={193} style={{ position: "absolute", right: -18, bottom: -12, imageRendering: "pixelated", height: 214, width: "auto", filter: "drop-shadow(0 8px 0 rgba(0,0,0,.55))" }} />
-          <span className="tag tag-heat" style={{ position: "absolute", top: 16, left: 16 }}>S01 · ID PLATE</span>
+          <span className="tag tag-heat" style={{ position: "absolute", top: 16, left: 16 }}>S01 · PLAYER CARD</span>
           <div style={{ position: "absolute", left: 16, bottom: 14 }}>
             <div className="k-label">LEVEL</div>
             <div className="display heat-text" style={{ fontSize: 84, lineHeight: 0.85 }} aria-label={`Level ${level}`}>{String(level).padStart(2, "0")}</div>
           </div>
         </div>
         <div style={{ padding: "18px 20px 20px" }}>
-          <div className="k-label">PILOT · THIS BROWSER</div>
+          <div className="k-label">PLAYER · THIS BROWSER</div>
           <div className="display" style={{ fontSize: "clamp(24px, 3.2vw, 32px)", marginTop: 8 }}>{title}</div>
           <div className="mono" style={{ fontWeight: 600, fontSize: 12, letterSpacing: ".08em", color: "var(--slag)", marginTop: 8 }}>
             {p?.rank ?? "ROOKIE"} · LV {level}
@@ -118,7 +118,7 @@ export function IdPlate() {
             <IdStat label="BEST WAVE" value={played ? String(p!.totals.bestWave) : "—"} />
             <IdStat label="STREAK" value={played ? `${p!.streak}D` : "—"} color={played && p!.streak > 0 ? "var(--flare)" : undefined} />
             <IdStat label="RUNS" value={played ? n(p!.plays) : "—"} />
-            <IdStat label="ENTITIES" value={played ? n(p!.totals.bosses) : "—"} />
+            <IdStat label="ENTITY KOs" value={played ? n(p!.totals.bosses) : "—"} />
             <IdStat label="Z COINS" value={played ? n(p!.totals.coins) : "—"} />
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 16, paddingTop: 14, borderTop: "1px dashed rgba(243,234,220,.18)" }}>
@@ -126,7 +126,7 @@ export function IdPlate() {
               <span className={blaster.color === "prism" ? "prism" : ""} style={{ width: 14, height: 16, display: "inline-block", clipPath: "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)", ...(blaster.color === "prism" ? {} : { background: blaster.color }) }} aria-hidden="true" />
               {blaster.name}
             </span>
-            <span className="mono" style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".18em", color: "var(--slag)" }}>ZB · IGNITION · S01</span>
+            <span className="mono" style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".18em", color: "var(--slag)" }}>ZB · PRINT RUN · S01</span>
           </div>
         </div>
       </div>
@@ -151,7 +151,7 @@ function Group({ label, note, children }: { label: string; note?: string; childr
 function EquipRows({ p }: { p: Progress }) {
   const blasters = [DEFAULT_BLASTER, ...PASS.filter((r) => r.kind === "blaster")];
   const titles = PASS.filter((r) => r.kind === "title");
-  const frames = [{ id: "f-basic", name: "FORGED", level: 1 }, ...PASS.filter((r) => r.kind === "frame")];
+  const frames = [{ id: "f-basic", name: "PLAIN INK", level: 1 }, ...PASS.filter((r) => r.kind === "frame")];
   const blasterNow = rewardById(p.equip.blaster) ?? DEFAULT_BLASTER;
   return (
     <div style={{ display: "grid", gap: 26 }}>
@@ -193,7 +193,7 @@ function EquipRows({ p }: { p: Progress }) {
           })}
         </div>
       </Group>
-      <Group label="PLATE FRAME">
+      <Group label="CARD FRAME">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {frames.map((f) => {
             const unlocked = f.level <= p.level;
@@ -219,20 +219,20 @@ export function Loadout({ onPlay }: { onPlay: () => void }) {
         <span className="tag tag-ghost">COSMETIC ONLY</span>
       </div>
       <p style={{ margin: "10px 0 26px", color: "var(--fg-2)", lineHeight: 1.55 }}>
-        Everything you unlock on the ascent lands here. Locked pieces show the level they open at.
+        Everything you unlock on the climb lands here. Locked pieces show the level they open at.
       </p>
       {p ? <EquipRows p={p} /> : <div style={{ height: 220 }} />}
       {!played && (
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 26, padding: 16, background: "var(--char)", color: "var(--bone)", border: "1px solid rgba(243,234,220,.12)" }}>
-          <span style={{ fontWeight: 600 }}>No runs yet. Your plate fills in the moment you finish one.</span>
-          <button type="button" className="btn btn-sm btn-heat" onClick={onPlay}>IGNITE</button>
+          <span style={{ fontWeight: 600 }}>No runs yet. Your card fills in the moment you finish one.</span>
+          <button type="button" className="btn btn-sm btn-heat" onClick={onPlay}>PLAY</button>
         </div>
       )}
     </div>
   );
 }
 
-/* ------------------------------------------------------------ ops (contracts) */
+/* ------------------------------------------------------------ dares (ops) */
 
 const OP_COLORS = ["var(--flare)", "var(--coolant)", "var(--solar)"];
 
@@ -245,10 +245,10 @@ export function Ops() {
       <div className="plate plate-flat" style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", justifyContent: "space-between", padding: "14px 18px", marginBottom: 16 }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
           <span className="display" style={{ fontSize: 26 }}>{done}/3 CLEARED</span>
-          {p?.missionsAll ? <span className="tag tag-heat">FULL SWEEP · +500 XP</span> : <span className="tag tag-ghost">CLEAR ALL 3 FOR +500 XP</span>}
+          {p?.missionsAll ? <span className="tag tag-heat">CLEAN SHEET · +500 XP</span> : <span className="tag tag-ghost">DO ALL 3 FOR +500 XP</span>}
         </div>
         <div className="mono" style={{ fontWeight: 600, fontSize: 12, letterSpacing: ".1em" }}>
-          NEW OPS IN <span style={{ color: "var(--flare)" }}><Countdown /></span> <span style={{ color: "var(--muted)" }}>UTC</span>
+          NEW DARES IN <span style={{ color: "var(--flare)" }}><Countdown /></span> <span style={{ color: "var(--muted)" }}>UTC</span>
         </div>
       </div>
       <div className="ops">
@@ -259,7 +259,7 @@ export function Ops() {
                 <Hex size={12} fill={OP_COLORS[i % 3]} />
                 OP {pad(i + 1, 2)}
               </span>
-              {m.done ? <span className="tag tag-heat"><Check size={12} bg="var(--char)" /> CLEARED</span> : <span className="tag">+300 XP</span>}
+              {m.done ? <span className="tag tag-heat"><Check size={12} bg="var(--yellow)" /> DONE</span> : <span className="tag">+300 XP</span>}
             </div>
             <div className="op-t">{m.name}</div>
             <p>{m.desc}</p>
@@ -275,7 +275,7 @@ export function Ops() {
   );
 }
 
-/* ------------------------------------------------------------ medals */
+/* ------------------------------------------------------------ badges */
 
 function MedalIcon({ kind }: { kind: string }) {
   switch (kind) {
@@ -334,10 +334,10 @@ export function Medals() {
 export function RunSummary({ r }: { r: { xpGained: number; missionsDone: string[]; missionDay: boolean; levelUp: number | null; levelFrom?: number; badgesUnlocked: string[] } }) {
   const lines: { t: string; cls: string }[] = [{ t: `+${n(r.xpGained)} XP`, cls: "tag-heat" }];
   for (const m of r.missionsDone) lines.push({ t: `OP CLEARED · ${m}`, cls: "tag-cool" });
-  if (r.missionDay) lines.push({ t: "FULL SWEEP · +500 XP", cls: "tag-heat" });
+  if (r.missionDay) lines.push({ t: "CLEAN SHEET · +500 XP", cls: "tag-heat" });
   if (r.levelUp) lines.push({ t: `LEVEL UP · LV ${r.levelUp}`, cls: "tag-solar" });
   if (r.levelUp && r.levelFrom) for (const u of PASS.filter((x) => x.level > r.levelFrom! && x.level <= r.levelUp!)) lines.push({ t: `UNLOCKED · ${u.name}`, cls: "tag-flare" });
-  for (const b of r.badgesUnlocked) lines.push({ t: `MEDAL · ${b}`, cls: "tag-magma" });
+  for (const b of r.badgesUnlocked) lines.push({ t: `BADGE · ${b}`, cls: "tag-magma" });
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, maxWidth: 440 }}>
       {lines.map((l, i) => (

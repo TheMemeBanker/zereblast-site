@@ -4,14 +4,14 @@ import { Bests, LaunchPad, RunLog } from "@/components/Sectors";
 import { Controls, Perks } from "@/components/Manual";
 
 export const metadata: Metadata = {
-  title: "Launch Bay",
-  description: "Ignite a run of ZEREBLAST, check your personal bests and read your run log. Free, in the browser, no account.",
+  title: "The Arcade",
+  description: "Start a run of ZEREBLAST, check your personal bests and read your run log. Free, in the browser, no account.",
 };
 
 export default function PlayPage() {
   return (
     <>
-      <PageHero n="01" title="LAUNCH" accent="BAY" lede="The game, your personal bests and every run you've finished in this browser. Ignite from here or from any page on the site." />
+      <PageHero n="01" title="THE" accent="ARCADE" lede="The game, your personal bests and every run you've finished in this browser. Press start here or from any page on the site." />
       <section className="zone" style={{ borderTop: 0 }}>
         <div className="wrap">
           <LaunchPad />
@@ -25,7 +25,7 @@ export default function PlayPage() {
       </section>
       <section className="zone">
         <div className="wrap">
-          <SectionHead n="B" k="RUN LOG" title="LAST 15 RUNS" lede="Newest first. Your best run in the list glows." />
+          <SectionHead n="B" k="RUN LOG" title="LAST 15 RUNS" lede="Newest first. Your best run in the list gets the highlighter." />
           <RunLog />
         </div>
       </section>
