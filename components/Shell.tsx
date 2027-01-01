@@ -24,7 +24,7 @@ function UtcDate() {
 /**
  * The two token buttons, side by side at the top of every page.
  * $ZEREBRO buys on Jupiter. $ZEREBLAST links to pump.fun once a CA is set in
- * components/ca.ts; until then it shows CA SOON and links nowhere.
+ * components/ca.ts; until then it shows the $ZEREBLAST placeholder and links nowhere.
  */
 export function TokenButtons() {
   return (
@@ -39,9 +39,8 @@ export function TokenButtons() {
           <span>BUY ↗</span>
         </a>
       ) : (
-        <span className="tokbtn tok-zereblast pending" aria-label="$ZEREBLAST contract address coming soon">
+        <span className="tokbtn tok-zereblast pending" aria-label="$ZEREBLAST">
           <b>$ZEREBLAST</b>
-          <span>CA SOON</span>
         </span>
       )}
     </div>
