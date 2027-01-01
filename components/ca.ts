@@ -6,7 +6,7 @@
  * under the hero and the footer link. Verify a new mint on-chain + DexScreener
  * before changing this.
  */
-export const CA = ""; // 7UrcXy19…pump unwired 2027-01-01 at operator request; new mint pending (verify on-chain before wiring)
+export const CA = "BoTJnJoF8BvFxwCsxgroE2MWGApLvVc4ojYwJxVMpump"; // verified on-chain 2027-01-01 CT before wiring (Token-2022 ZEREBLAST/ZEREBLAST, 6 dec, 1B, mint+freeze authority null)
 export const PUMP_URL = CA ? `https://pump.fun/coin/${CA}` : "";
 
 /**
